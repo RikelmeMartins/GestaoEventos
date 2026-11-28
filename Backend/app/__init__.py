@@ -1,4 +1,4 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from .extensions import db, cors, migrate, jwt, limiter
 from marshmallow import ValidationError
 from werkzeug.exceptions import HTTPException
@@ -68,6 +68,9 @@ def registrar_erros(app):
 
     @jwt.token_in_blocklist_loader
     def token_revogado(header, payload):
+        if payload.get("etapa") == "2fa" and request.endpoint != "usuarios.login_2fa":
+            return True
+
         usuario = db.session.get(Usuario, int(payload["sub"]))
         return usuario is None or payload.get("versao") != usuario.token_versao
 

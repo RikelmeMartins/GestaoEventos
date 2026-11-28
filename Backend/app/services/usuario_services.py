@@ -36,15 +36,19 @@ def cadastrar_usuario(dados):
     db.session.commit()
     return usuario
 
+def gerar_token(usuario):
+    return create_access_token(
+        identity=str(usuario.id),
+        additional_claims={"perfil": usuario.perfil, "versao": usuario.token_versao},
+    )
+
 def autenticar(dados):
     dados = login_schema.load(dados)
     usuario = buscar_usuario_email(dados["email"].strip().lower())
 
     if not usuario or not usuario.verificar_senha(dados["senha"]):
-        abort(401, description="E-mail ou senha invalidos.")
-
-    token = create_access_token(identity=str(usuario.id), additional_claims={"perfil": usuario.perfil, "versao": usuario.token_versao})
-    return usuario, token
+        abort(401, description="E-mail ou senha inválidos.")
+    return usuario
 
 def listar_usuarios():
     return db.session.scalars(db.select(Usuario).order_by(Usuario.nome)).all()

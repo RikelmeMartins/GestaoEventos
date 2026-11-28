@@ -1,7 +1,8 @@
 import secrets
-from datetime import datetime
+from datetime import datetime, timedelta
 import pyotp
 from flask import abort
+from flask_jwt_extended import create_access_token, get_jwt
 from marshmallow import ValidationError
 from werkzeug.security import generate_password_hash, check_password_hash
 from app.extensions import db
@@ -9,6 +10,7 @@ from app.models.codigo_recuperacao import CodigoRecuperacao
 from app.auth import usuario_logado
 
 QUANTIDADE_CODIGOS = 8
+VALIDADE_TOKEN_TEMPORARIO = timedelta(minutes=5)
 
 def ler_codigo(dados):
     codigo = str((dados or {}).get("codigo", "")).replace(" ", "").replace("-", "").lower()
@@ -72,3 +74,23 @@ def desativar(dados):
     usuario.totp_secreto = None
     usuario.codigos_recuperacao = []
     db.session.commit()
+
+def token_temporario(usuario):
+    return create_access_token(
+        identity=str(usuario.id),
+        additional_claims={"etapa": "2fa", "versao": usuario.token_versao},
+        expires_delta=VALIDADE_TOKEN_TEMPORARIO,
+    )
+
+def concluir_login(dados):
+    if get_jwt().get("etapa") != "2fa":
+        abort(400, description="Este token não é de verificação.")
+
+    usuario = usuario_logado()
+    codigo = ler_codigo(dados)
+
+    if not usuario.dois_fatores_ativo or not codigo_valido(usuario, codigo):
+        abort(400, description="Código incorreto.")
+
+    db.session.commit()
+    return usuario

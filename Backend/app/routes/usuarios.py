@@ -18,8 +18,19 @@ def cadastrar_usuario():
 @bp.post("/login")
 @limiter.limit("5 per minute")
 def login():
-    usuario, token = usuario_services.autenticar(request.get_json())
-    return jsonify({"token": token, "usuario": usuario_schema.dump(usuario)})
+    usuario = usuario_services.autenticar(request.get_json())
+
+    if usuario.dois_fatores_ativo:
+        return jsonify({"requer_2fa": True, "token_temporario": dois_fatores_service.token_temporario(usuario)})
+
+    return jsonify({"token": usuario_services.gerar_token(usuario), "usuario": usuario_schema.dump(usuario)})
+
+@bp.post("/login/2fa")
+@limiter.limit("5 per 5 minutes")
+@jwt_required()
+def login_2fa():
+    usuario = dois_fatores_service.concluir_login(request.get_json(silent=True))
+    return jsonify({"token": usuario_services.gerar_token(usuario), "usuario": usuario_schema.dump(usuario)})
 
 @bp.get("/me")
 @jwt_required()
