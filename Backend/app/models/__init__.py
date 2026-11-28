@@ -4,3 +4,4 @@ from .atividade import Atividade
 from .inscricao import Inscricao
 from .presenca import Presenca
 from .redefinicao_senha import RedefinicaoSenha
+from .codigo_recuperacao import CodigoRecuperacao
