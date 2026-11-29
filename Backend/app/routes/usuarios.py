@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import get_jwt_identity, jwt_required
 from app.schemas.usuario_schemas import UsuarioSchema
-from app.services import usuario_services
+from app.services import usuario_services, dois_fatores_service
 from app.auth import perfil_requerido
 from app.extensions import limiter
 
@@ -18,8 +18,19 @@ def cadastrar_usuario():
 @bp.post("/login")
 @limiter.limit("5 per minute")
 def login():
-    usuario, token = usuario_services.autenticar(request.get_json())
-    return jsonify({"token": token, "usuario": usuario_schema.dump(usuario)})
+    usuario = usuario_services.autenticar(request.get_json())
+
+    if usuario.dois_fatores_ativo:
+        return jsonify({"requer_2fa": True, "token_temporario": dois_fatores_service.token_temporario(usuario)})
+
+    return jsonify({"token": usuario_services.gerar_token(usuario), "usuario": usuario_schema.dump(usuario)})
+
+@bp.post("/login/2fa")
+@limiter.limit("5 per 5 minutes")
+@jwt_required()
+def login_2fa():
+    usuario = dois_fatores_service.concluir_login(request.get_json(silent=True))
+    return jsonify({"token": usuario_services.gerar_token(usuario), "usuario": usuario_schema.dump(usuario)})
 
 @bp.get("/me")
 @jwt_required()
@@ -49,3 +60,22 @@ def esqueci_senha():
 def redefinir_senha():
     usuario_services.redefinir_senha(request.get_json())
     return jsonify({"mensagem": "Senha alterada. Entre com a nova senha."})
+
+@bp.post("/2fa/iniciar")
+@jwt_required()
+def iniciar_2fa():
+    return jsonify(dois_fatores_service.iniciar())
+
+@bp.post("/2fa/confirmar")
+@limiter.limit("10 per 15 minutes")
+@jwt_required()
+def confirmar_2fa():
+    codigos = dois_fatores_service.confirmar(request.get_json(silent=True))
+    return jsonify({"codigos_recuperacao": codigos})
+
+@bp.post("/2fa/desativar")
+@limiter.limit("5 per 15 minutes")
+@jwt_required()
+def desativar_2fa():
+    dois_fatores_service.desativar(request.get_json(silent=True))
+    return jsonify({"mensagem": "Verificação em duas etapas desativada."})

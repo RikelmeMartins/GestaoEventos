@@ -213,6 +213,13 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .tabela-inscritos .col-frequencia { color: var(--muted); }
 .tabela-inscritos .col-frequencia.atinge { color: var(--accent-ink); font-weight: 600; }
 
+.nome:hover { color: var(--text); }
+.passos { display: grid; gap: 6px; padding-left: 20px; }
+.qr-code { width: fit-content; padding: 12px; background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-card); }
+.segredo { color: var(--muted); font-size: 13px; }
+.segredo code { color: var(--text); word-break: break-all; }
+.codigos-recuperacao { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; list-style: none; padding: 12px; background: var(--raised); border-radius: var(--radius-control); font-family: ui-monospace, Consolas, monospace; font-size: 15px; }
+
 @media (max-width: 1000px) {
   .programacao, .sobre { grid-column: 1 / -1; }
 }

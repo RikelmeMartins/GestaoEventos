@@ -21,7 +21,7 @@ export default function Topo() {
 
     const conta = usuario ? (
         <>
-            <span className="nome">{usuario.nome} · {NOMES_PERFIL[usuario.perfil]}</span>
+            <Link to="/conta" className="nome" onClick={fechar}>{usuario.nome} · {NOMES_PERFIL[usuario.perfil]}</Link>
             <button className="botao-texto" onClick={sair}>Sair</button>
         </>
         ) : (

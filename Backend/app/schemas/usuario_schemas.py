@@ -7,6 +7,7 @@ class UsuarioSchema(Schema):
     email = fields.Email(required=True, validate=validate.Length(max=200))
     senha = fields.Str(required=True, load_only=True, validate=validate.Length(min=8, max=128))
     perfil = fields.Str(dump_only=True)
+    dois_fatores_ativo = fields.Bool(dump_only=True)
 
 class LoginSchema(Schema):
     email = fields.Str(required=True)
