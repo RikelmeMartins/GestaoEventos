@@ -11,6 +11,7 @@ import NovaAtividade from "./pages/NovaAtividade";
 import Inscritos from "./pages/Inscritos";
 import EsqueciSenha from "./pages/EsqueciSenha";
 import RedefinirSenha from "./pages/RedefinirSenha";
+import MinhaConta from "./pages/MinhaConta";
 
 function NaoEncontrada() {
   return (
@@ -41,6 +42,7 @@ export default function App() {
           <Route path="/painel/eventos/:id/editar" element={<RotaProtegida><NovoEvento /></RotaProtegida>} />
           <Route path="/painel/eventos/:id/atividades/:atividadeId/editar" element={<RotaProtegida><NovaAtividade /></RotaProtegida>} />
           <Route path="/painel/eventos/:id/inscritos" element={<RotaProtegida><Inscritos /></RotaProtegida>} />
+          <Route path="/conta" element={<RotaProtegida todos><MinhaConta /></RotaProtegida>} />
           <Route path="*" element={<NaoEncontrada />} />
         </Routes>
       </main>

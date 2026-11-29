@@ -14,12 +14,32 @@ function lerUsuariosSalvo() {
 export function AuthProvider ({children}) {
     const [usuario, setUsuario] = useState(lerUsuariosSalvo);
 
-    async function login(email, senha) {
-        const {data} = await api.post("/usuarios/login", {email, senha});
+    function salvarSessao(data) {
         localStorage.setItem("token", data.token);
         localStorage.setItem("usuario", JSON.stringify(data.usuario));
         setUsuario(data.usuario);
-        return data.usuario;
+    }
+
+    async function login(email, senha) {
+        const { data } = await api.post("/usuarios/login", { email, senha });
+        if (data.requer_2fa) return { requer2fa: true, tokenTemporario: data.token_temporario };
+        salvarSessao(data);
+        return { usuario: data.usuario };
+    }
+
+    async function confirmarLogin(tokenTemporario, codigo) {
+        const { data } = await api.post("/usuarios/login/2fa", { codigo }, {
+            headers: { Authorization: `Bearer ${tokenTemporario}` },
+        });
+        salvarSessao(data);
+    }
+
+    function atualizarUsuario(mudancas) {
+        setUsuario((atual) => {
+            const novo = { ...atual, ...mudancas };
+            localStorage.setItem("usuario", JSON.stringify(novo));
+            return novo;
+        });
     }
 
     function logout() {
@@ -58,12 +78,13 @@ export function AuthProvider ({children}) {
     const valor = {
         usuario,
         login,
+        confirmarLogin,
+        atualizarUsuario,
         logout,
         cadastrar,
         ehAdmin: perfil === "administrador",
         ehOrganizador: perfil === "organizador" || perfil === "administrador",
     };
-
 
     return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;
 }
