@@ -62,7 +62,7 @@ def validar(codigo):
     if certificado is None:
         abort(404, description="Certificado não encontrado ou não é mais válido.")
 
-    inscricao = certificado.incricao
+    inscricao = certificado.inscricao
     frequencia, carga = resumo_frequencia(inscricao)
     if motivo_sem_direito(inscricao, frequencia):
         abort(404, description="Certificado não encontrado ou não é mais válido.")
@@ -96,19 +96,26 @@ def gerar_pdf(inscricao, frequencia, carga):
     pdf.rect(10, 10, 277, 190)
 
     pdf.set_y(40)
-    pdf.set_font("Helvetica", "8", 32)
+    pdf.set_font("Helvetica", "B", 32)
     pdf.cell(0, 16, "CERTIFICADO", align="C", new_x="LMARGIN", new_y="NEXT")
 
     pdf.ln(14)
     pdf.set_font("Helvetica", size=15)
+    if evento.data_inicial.date() == evento.data_fim.date():
+        quando = f"em {evento.data_inicial:%d/%m/%Y}"
+    else:
+        quando = f"de {evento.data_inicial:%d/%m/%Y} a {evento.data_fim:%d/%m/%Y}"
     texto = (
         f"Certificamos que {inscricao.usuario.nome} participou do evento "
-        f"\"{evento.titulo}\", realizado em {evento.local}, de "
-        f"{evento.data_inicial:%d/%m/%Y} a {evento.data_fim:%d/%m/%Y}, "
+        f"\"{evento.titulo}\", realizado em {evento.local}, {quando}, "
         f"com carga horária de {formatar_horas(carga)} e frequência de {frequencia}%."
     )
     pdf.set_x(35)
     pdf.multi_cell(227, 9, texto_pdf(texto), align="C")
+
+    pdf.set_draw_color(17, 24, 39)
+    pdf.set_line_width(0.3)
+    pdf.line(108, 143, 189, 143)
 
     pdf.set_y(145)
     pdf.set_font("Helvetica", size=12)

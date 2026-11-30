@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import FolhaCalendario from "../components/FolhaCalendario";
 import { useAuth } from "../contexts/AuthContext";
-import api, { mensagemErro } from "../services/api";
+import api, { mensagemErro, mensagemErroArquivo } from "../services/api";
 import {
     NOMES_SITUACAO, agruparPorDia, baixarIcs, dataCurta, diaDaSemana, diasAte, duracaoEmDias, hora, periodo, rotulo, situacao,
 } from "../utils/datas";
@@ -102,6 +102,7 @@ export default function EventoDetalhe() {
     const [evento, setEvento] = useState(null);
     const [erro, setErro] = useState("");
     const [inscrito, setInscrito] = useState(false);
+    const [minhaInscricao, setMinhaInscricao] = useState(null);
     const [enviando, setEnviando] = useState(false);
     const [erroInscricao, setErroInscricao] = useState("");
 
@@ -111,9 +112,12 @@ export default function EventoDetalhe() {
             setEvento(data);
             if (usuario) {
                 const minhas = await api.get("/inscricoes/minhas");
-                setInscrito(minhas.data.some((i) => i.evento_id === data.id && i.status === "ativa"));
+                const minha = minhas.data.find((i) => i.evento_id === data.id && i.status === "ativa");
+                setInscrito(Boolean(minha));
+                setMinhaInscricao(minha ?? null);
             } else {
                 setInscrito(false);
+                setMinhaInscricao(null);
             }
         } catch (err) {
             setErro(mensagemErro(err));
@@ -140,6 +144,23 @@ export default function EventoDetalhe() {
             await carregar();
         } catch (err) {
             setErroInscricao(mensagemErro(err));
+        } finally {
+            setEnviando(false);
+        }
+    }
+
+    async function baixarCertificado() {
+        setErroInscricao("");
+        setEnviando(true);
+        try {
+            const { data } = await api.get(`/inscricoes/${minhaInscricao.id}/certificado`, { responseType: "blob" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(data);
+            link.download = `certificado - ${evento.titulo}.pdf`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        } catch (error) {
+            setErroInscricao(await mensagemErroArquivo(error));
         } finally {
             setEnviando(false);
         }
@@ -230,6 +251,13 @@ export default function EventoDetalhe() {
             {podeSalvar && <div className="acoes-celular">{botaoInscricao}{botaoAgenda}</div>}
 
             {erroInscricao && <p className="erro" role="alert">{erroInscricao}</p>}
+            {minhaInscricao && s === "encerrado" && (
+                <div className="acoes-certificado">
+                    <button className="botao botao-principal" onClick={baixarCertificado} disabled={enviando}>
+                        {enviando ? "Gerando…" : "Baixar certificado"}
+                    </button>
+                </div>
+            )}
             {inscrito && podeSalvar && <p className="meta">Você está inscrito neste evento.</p>}
 
             {s === "cancelado" && (
