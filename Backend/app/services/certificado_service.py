@@ -1,0 +1,128 @@
+import secrets
+from datetime import datetime
+from flask import abort, current_app
+from fpdf import FPDF
+from app.extensions import db
+from app.models.certificado import Certificado
+from app.models.inscricao import Inscricao
+from app.auth import usuario_atual
+
+def horas(atividade):
+    return (atividade.data_fim - atividade.data_inicio).total_seconds() / 3600
+
+def resumo_frequencia(inscricao):
+    atividades = inscricao.evento.atividades
+    total = sum(horas(a) for a in atividades)
+    presentes = {p.atividade_id for p in inscricao.presencas}
+    carga = sum(horas(a) for a in atividades if a.id in presentes)
+    frequencia = int(carga / total * 100 + 0.5) if total else 0
+    return frequencia, carga
+
+def formatar_horas(valor):
+    h, m = divmod(round(valor * 60), 60)
+    return f"{h}h{m:02d}" if m else f"{h}h"
+
+def motivo_sem_direito(inscricao, frequencia):
+    evento = inscricao.evento
+    if inscricao.status != "ativa":
+        return "Esta inscrição foi cancelada."
+    if evento.status == "cancelado":
+        return "Este evento foi cancelado."
+    if evento.data_fim > datetime.now():
+        return "O certificado fica disponível depois que o evento terminar."
+    if frequencia == 0 or frequencia < evento.frequencia_minima:
+        return f"Sua frequência foi de {frequencia}%. O mínimo para o certificado é {evento.frequencia_minima}%."
+    return None
+
+def novo_codigo():
+    bruto = secrets.token_hex(6).upper()
+    return f"{bruto[:4]}-{bruto[4:8]}-{bruto[8:]}"
+
+def normalizar_codigo(codigo):
+    limpo = "".join(c for c in codigo if c.isalnum()).upper()
+    return f"{limpo[:4]}-{limpo[4:8]}-{limpo[8:]}"
+
+def emitir(inscricao_id):
+    inscricao = db.session.get(Inscricao, inscricao_id)
+    if inscricao is None or inscricao.usuario_id != usuario_atual():
+        abort(404, description="Inscrição não encontrada.")
+
+    frequencia, carga = resumo_frequencia(inscricao)
+    motivo = motivo_sem_direito(inscricao, frequencia)
+    if motivo:
+        abort(409, description=motivo)
+
+    if inscricao.certificado is None:
+        inscricao.certificado = Certificado(codigo=novo_codigo())
+        db.session.commit()
+    return inscricao, frequencia, carga
+
+def validar(codigo):
+    certificado = db.session.scalar(db.select(Certificado).filter_by(codigo=normalizar_codigo(codigo)))
+    if certificado is None:
+        abort(404, description="Certificado não encontrado ou não é mais válido.")
+
+    inscricao = certificado.incricao
+    frequencia, carga = resumo_frequencia(inscricao)
+    if motivo_sem_direito(inscricao, frequencia):
+        abort(404, description="Certificado não encontrado ou não é mais válido.")
+
+    evento = inscricao.evento
+    return {
+        "codigo": certificado.codigo,
+        "participante": inscricao.usuario.nome,
+        "evento": evento.titulo,
+        "local": evento.local,
+        "data_inicial": evento.data_inicial.isoformat(),
+        "data_fim": evento.data_fim.isoformat(),
+        "carga_horaria": formatar_horas(carga),
+        "frequencia": frequencia,
+        "emitido_em": certificado.emitido_em.isoformat(),
+    }
+
+def texto_pdf(texto):
+    return texto.encode("latin-1", "replace").decode("latin-1")
+
+def gerar_pdf(inscricao, frequencia, carga):
+    evento = inscricao.evento
+    certificado = inscricao.certificado
+
+    pdf = FPDF(orientation="L", format="A4")
+    pdf.set_auto_page_break(False)
+    pdf.add_page()
+
+    pdf.set_draw_color(184, 51, 106)
+    pdf.set_line_width(1.5)
+    pdf.rect(10, 10, 277, 190)
+
+    pdf.set_y(40)
+    pdf.set_font("Helvetica", "8", 32)
+    pdf.cell(0, 16, "CERTIFICADO", align="C", new_x="LMARGIN", new_y="NEXT")
+
+    pdf.ln(14)
+    pdf.set_font("Helvetica", size=15)
+    texto = (
+        f"Certificamos que {inscricao.usuario.nome} participou do evento "
+        f"\"{evento.titulo}\", realizado em {evento.local}, de "
+        f"{evento.data_inicial:%d/%m/%Y} a {evento.data_fim:%d/%m/%Y}, "
+        f"com carga horária de {formatar_horas(carga)} e frequência de {frequencia}%."
+    )
+    pdf.set_x(35)
+    pdf.multi_cell(227, 9, texto_pdf(texto), align="C")
+
+    pdf.set_y(145)
+    pdf.set_font("Helvetica", size=12)
+    organizador = evento.organizador.nome if evento.organizador else ""
+    pdf.cell(0, 8, texto_pdf(organizador), align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_font("Helvetica", size=10)
+    pdf.cell(0, 6, "Organização do evento", align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 6, f"Emitido em {certificado.emitido_em:%d/%m/%Y}", align="C")
+
+    endereco = f"{current_app.config['FRONTEND_URL']}/validar/{certificado.codigo}"
+    pdf.set_y(180)
+    pdf.set_font("Helvetica", size=9)
+    pdf.set_text_color(95, 102, 114)
+    pdf.cell(0, 5, f"Código de validação: {certificado.codigo}", align="C", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 5, f"Confira a autenticidade em {endereco}", align="C")
+
+    return bytes(pdf.output())
