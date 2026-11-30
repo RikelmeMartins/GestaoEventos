@@ -39,6 +39,7 @@ def create_app(config_class=None):
         return {"status": "ok"}
     
     registrar_erros(app)
+    registrar_cabecalhos(app)
     return app
 
 def registrar_erros(app):
@@ -66,6 +67,10 @@ def registrar_erros(app):
     def muitas_tentativas(e):
         return jsonify({"erro": "Muitas tentativas. Aguarde um pouco e tente de novo."}), 429
 
+    @app.errorhandler(413)
+    def grande_demais(e):
+        return jsonify({"erro": "Os dados enviados são grandes demais."}), 413
+
     @jwt.token_in_blocklist_loader
     def token_revogado(header, payload):
         if payload.get("etapa") == "2fa" and request.endpoint != "usuarios.login_2fa":
@@ -86,3 +91,15 @@ def validar_config(app):
 
     if len(app.config["JWT_SECRET_KEY"]) < 32:
         raise RuntimeError("A JWT_SECRET_KEY precisa ter pelo menos 32 caracteres.")
+
+def registrar_cabecalhos(app):
+    @app.after_request
+    def cabecalhos_seguranca(resposta):
+        resposta.headers["X-Content-Type-Options"] = "nosniff"
+        resposta.headers["X-Frame-Options"] = "DENY"
+        resposta.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
+        resposta.headers["Referrer-Policy"] = "no-referrer"
+        resposta.headers["Cache-Control"] = "no-store"
+        if request.is_secure:
+            resposta.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        return resposta

@@ -12,3 +12,4 @@ class Config:
     MAIL_USERNAME = os.getenv("MAIL_USERNAME")
     MAIL_PASSWORD = os.getenv("MAIL_PASSWORD")
     MAIL_FROM = os.getenv("MAIL_FROM", "Pauta <nao-responda@pauta.local>")
+    MAX_CONTENT_LENGTH = 1 * 1024 * 1024
