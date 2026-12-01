@@ -1,11 +1,11 @@
 from datetime import datetime
 from flask import abort
 from sqlalchemy import func
+from sqlalchemy.orm import selectinload
 from app.extensions import db
 from app.models.evento import Evento
 from app.models.inscricao import Inscricao
 from app.auth import usuario_atual
-
 
 def contar_ativas(evento_id):
     return db.session.scalar(
@@ -15,10 +15,8 @@ def contar_ativas(evento_id):
         )
     )
 
-
 def vagas_disponiveis(evento):
     return max(evento.vagas - contar_ativas(evento.id), 0)
-
 
 def buscar_inscricao(usuario_id, evento_id):
     return db.session.scalar(
@@ -28,10 +26,8 @@ def buscar_inscricao(usuario_id, evento_id):
         )
     )
 
-
 def evento_encerrado(evento):
     return evento.data_fim < datetime.now()
-
 
 def inscrever(evento_id):
     evento = db.session.scalar(
@@ -62,7 +58,6 @@ def inscrever(evento_id):
     db.session.commit()
     return inscricao
 
-
 def cancelar_inscricao(evento_id):
     inscricao = buscar_inscricao(usuario_atual(), evento_id)
     if inscricao is None or inscricao.status != "ativa":
@@ -75,11 +70,15 @@ def cancelar_inscricao(evento_id):
     db.session.commit()
     return inscricao
 
-
 def listar_minhas():
     consulta = (
         db.select(Inscricao)
         .where(Inscricao.usuario_id == usuario_atual())
+        .options(
+            selectinload(Inscricao.evento).selectinload(Evento.atividades),
+            selectinload(Inscricao.presencas),
+            selectinload(Inscricao.certificado),
+        )
         .order_by(Inscricao.criada_em.desc())
     )
     return db.session.scalars(consulta).all()

@@ -28,7 +28,10 @@ def cancelar(evento_id):
 @bp.get("/inscricoes/minhas")
 @jwt_required()
 def minhas():
-    return jsonify(inscricoes_schema.dump(inscricao_service.listar_minhas()))
+    return jsonify([
+        {**inscricao_schema.dump(inscricao), **certificado_service.resumo_inscricao(inscricao)}
+        for inscricao in inscricao_service.listar_minhas()
+    ])
 
 @bp.get("/inscricoes/<int:id>/certificado")
 @jwt_required()
