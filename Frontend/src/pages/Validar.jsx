@@ -11,9 +11,11 @@ export default function Validar() {
     const [certificado, setCertificado] = useState(null);
     const [erro, setErro] = useState("");
     const [carregando, setCarregando] = useState(false);
+    const [conferencia, setConferencia] = useState(null);
 
     useEffect(() => {
         setCertificado(null);
+        setConferencia(null);
         setErro("");
         if (!codigo) return;
 
@@ -23,6 +25,15 @@ export default function Validar() {
             .catch((err) => setErro(mensagemErro(err)))
             .finally(() => setCarregando(false));
     }, [codigo]);
+
+    async function conferirArquivo(e) {
+        const arquivo = e.target.files[0];
+        if (!arquivo) return;
+        const bytes = await arquivo.arrayBuffer();
+        const resumo = await crypto.subtle.digest("SHA-256", bytes);
+        const hex = Array.from(new Uint8Array(resumo), (b) => b.toString(16).padStart(2, "0")).join("");
+        setConferencia(hex === certificado.hash_sha256 ? "igual" : "diferente");
+    }
 
     function enviar(e) {
         e.preventDefault();
@@ -50,6 +61,7 @@ export default function Validar() {
                 <section className="painel resultado-validacao" aria-live="polite">
                     <p className="sucesso">Certificado válido.</p>
                     <dl className="ficha">
+                        <div><dt>Instituição</dt><dd>{certificado.instituicao}</dd></div>
                         <div><dt>Participante</dt><dd>{certificado.participante}</dd></div>
                         <div><dt>Evento</dt><dd>{certificado.evento}</dd></div>
                         <div><dt>Período</dt><dd>{periodo(certificado.data_inicial, certificado.data_fim)}</dd></div>
@@ -59,6 +71,21 @@ export default function Validar() {
                         <div><dt>Emitido em</dt><dd>{dataCurta(certificado.emitido_em)}</dd></div>
                         <div><dt>Código</dt><dd>{certificado.codigo}</dd></div>
                     </dl>
+                    {certificado.hash_sha256 && (
+                        <div className="conferir-arquivo">
+                            <label className="campo">
+                                Conferir o arquivo PDF (opcional)
+                                <input type="file" accept="application/pdf" onChange={conferirArquivo} />
+                            </label>
+                            <p className="segredo">O arquivo é conferido no seu navegador e não é enviado a lugar nenhum.</p>
+                            {conferencia === "igual" && (
+                                <p className="sucesso" role="status">Arquivo original: idêntico ao emitido pela instituição, sem alterações.</p>
+                            )}
+                            {conferencia === "diferente" && (
+                                <p className="erro" role="alert">Este arquivo não é o emitido com este código. Ele foi alterado ou é uma versão antiga.</p>
+                            )}
+                        </div>
+                    )}
                 </section>
             )}
         </div>

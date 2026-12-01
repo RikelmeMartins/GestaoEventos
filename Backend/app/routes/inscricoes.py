@@ -33,13 +33,12 @@ def minhas():
 @bp.get("/inscricoes/<int:id>/certificado")
 @jwt_required()
 def certificado(id):
-    inscricao, frequencia, carga = certificado_service.emitir(id)
-    pdf = certificado_service.gerar_pdf(inscricao, frequencia, carga)
+    certificado = certificado_service.emitir(id)
     return send_file(
-        BytesIO(pdf),
+        BytesIO(certificado.pdf),
         mimetype="application/pdf",
         as_attachment=True,
-        download_name=f"certificado-{inscricao.certificado.codigo}.pdf",
+        download_name=f"certificado-{certificado.codigo}.pdf",
     )
 
 @bp.get("/certificados/<codigo>")

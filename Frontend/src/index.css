@@ -223,6 +223,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .acoes-certificado { margin-bottom: var(--gap); }
 .resultado-validacao { margin-top: 16px; }
 .resultado-validacao .ficha { margin-top: 12px; }
+.conferir-arquivo { display: grid; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+.campo input[type="file"] { height: auto; padding: 8px; }
 
 @media (max-width: 1000px) {
   .programacao, .sobre { grid-column: 1 / -1; }

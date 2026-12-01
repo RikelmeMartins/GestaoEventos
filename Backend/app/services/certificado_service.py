@@ -1,4 +1,5 @@
 import secrets
+import hashlib
 from datetime import datetime
 from flask import abort, current_app
 from fpdf import FPDF
@@ -52,10 +53,20 @@ def emitir(inscricao_id):
     if motivo:
         abort(409, description=motivo)
 
-    if inscricao.certificado is None:
-        inscricao.certificado = Certificado(codigo=novo_codigo())
+    texto = montar_texto(inscricao, frequencia, carga)
+    certificado = inscricao.certificado
+    if certificado is None:
+        certificado = Certificado(codigo=novo_codigo())
+        inscricao.certificado = certificado
+
+    if certificado.pdf is None or certificado.conteudo != texto:
+        certificado.conteudo = texto
+        certificado.emitido_em = datetime.now()
+        certificado.pdf = gerar_pdf(inscricao, certificado)
+        certificado.hash_sha256 = hashlib.sha256(certificado.pdf).hexdigest()
         db.session.commit()
-    return inscricao, frequencia, carga
+
+    return certificado
 
 def validar(codigo):
     certificado = db.session.scalar(db.select(Certificado).filter_by(codigo=normalizar_codigo(codigo)))
@@ -78,16 +89,36 @@ def validar(codigo):
         "carga_horaria": formatar_horas(carga),
         "frequencia": frequencia,
         "emitido_em": certificado.emitido_em.isoformat(),
+        "instituicao": current_app.config["INSTITUICAO_NOME"],
+        "hash_sha256": certificado.hash_sha256,
     }
 
 def texto_pdf(texto):
     return texto.encode("latin-1", "replace").decode("latin-1")
 
-def gerar_pdf(inscricao, frequencia, carga):
+def montar_texto(inscricao, frequencia, carga):
     evento = inscricao.evento
-    certificado = inscricao.certificado
+    if evento.data_inicial.date() == evento.data_fim.date():
+        quando = f"em {evento.data_inicial:%d/%m/%Y}"
+    else:
+        quando = f"de {evento.data_inicial:%d/%m/%Y} a {evento.data_fim:%d/%m/%Y}"
+    return (
+        f"Certificamos que {inscricao.usuario.nome} participou do evento "
+        f"\"{evento.titulo}\", realizado em {evento.local}, {quando}, "
+        f"com carga horária de {formatar_horas(carga)} e frequência de {frequencia}%."
+    )
+
+
+def gerar_pdf(inscricao, certificado):
+    evento = inscricao.evento
+    instituicao = current_app.config["INSTITUICAO_NOME"]
 
     pdf = FPDF(orientation="L", format="A4")
+    pdf.set_title(f"Certificado - {evento.titulo}")
+    pdf.set_author(instituicao)
+    pdf.set_subject("Certificado de participação")
+    pdf.set_creator("Pauta")
+    pdf.set_lang("pt-BR")
     pdf.set_auto_page_break(False)
     pdf.add_page()
 
@@ -101,17 +132,8 @@ def gerar_pdf(inscricao, frequencia, carga):
 
     pdf.ln(14)
     pdf.set_font("Helvetica", size=15)
-    if evento.data_inicial.date() == evento.data_fim.date():
-        quando = f"em {evento.data_inicial:%d/%m/%Y}"
-    else:
-        quando = f"de {evento.data_inicial:%d/%m/%Y} a {evento.data_fim:%d/%m/%Y}"
-    texto = (
-        f"Certificamos que {inscricao.usuario.nome} participou do evento "
-        f"\"{evento.titulo}\", realizado em {evento.local}, {quando}, "
-        f"com carga horária de {formatar_horas(carga)} e frequência de {frequencia}%."
-    )
     pdf.set_x(35)
-    pdf.multi_cell(227, 9, texto_pdf(texto), align="C")
+    pdf.multi_cell(227, 9, texto_pdf(certificado.conteudo), align="C")
 
     pdf.set_draw_color(17, 24, 39)
     pdf.set_line_width(0.3)
@@ -123,13 +145,13 @@ def gerar_pdf(inscricao, frequencia, carga):
     pdf.cell(0, 8, texto_pdf(organizador), align="C", new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", size=10)
     pdf.cell(0, 6, "Organização do evento", align="C", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(0, 6, f"Emitido em {certificado.emitido_em:%d/%m/%Y}", align="C")
+    pdf.cell(0, 6, texto_pdf(f"Emitido por {instituicao} em {certificado.emitido_em:%d/%m/%Y}"), align="C")
 
     endereco = f"{current_app.config['FRONTEND_URL']}/validar/{certificado.codigo}"
     pdf.set_y(180)
     pdf.set_font("Helvetica", size=9)
     pdf.set_text_color(95, 102, 114)
     pdf.cell(0, 5, f"Código de validação: {certificado.codigo}", align="C", new_x="LMARGIN", new_y="NEXT")
-    pdf.cell(0, 5, f"Confira a autenticidade em {endereco}", align="C")
+    pdf.cell(0, 5, f"Confira a autenticidade e a integridade deste arquivo em {endereco}", align="C")
 
     return bytes(pdf.output())
