@@ -1,17 +1,65 @@
 from flask import abort
 from app.extensions import db
 from app.models.evento import Evento
-from app.schemas.evento_schemas import EventoSchema
+from app.schemas.evento_schemas import EventoSchema, FiltroEventosSchema
 from app.auth import admin, usuario_atual
 from marshmallow import ValidationError
 from app.services.inscricao_service import contar_ativas
 from app.models.inscricao import Inscricao
 from app.models.usuario import Usuario
+from datetime import datetime, time, timedelta
+from sqlalchemy import func, or_
+from sqlalchemy.orm import selectinload
 
 evento_schema = EventoSchema()
+filtro_schema = FiltroEventosSchema()
 
-def listar_eventos():
-    return db.session.scalars(db.select(Evento).order_by(Evento.data_inicial)).all()
+def listar_eventos(args=None):
+    filtros = filtro_schema.load(args or {})
+    consulta = db.select(Evento).options(
+        selectinload(Evento.atividades),
+        selectinload(Evento.organizador),
+    )
+
+    termo = filtros.get("busca", "").strip()
+    if termo:
+        consulta = consulta.where(or_(
+            Evento.titulo.icontains(termo, autoescape=True),
+            Evento.local.icontains(termo, autoescape=True),
+            Evento.categoria.icontains(termo, autoescape=True),
+        ))
+
+    if filtros.get("categoria"):
+        consulta = consulta.where(func.lower(Evento.categoria) == filtros["categoria"].lower())
+
+    if filtros.get("de"):
+        consulta = consulta.where(Evento.data_fim >= datetime.combine(filtros["de"], time.min))
+
+    if filtros.get("ate"):
+        dia_seguinte = datetime.combine(filtros["ate"] + timedelta(days=1), time.min)
+        consulta = consulta.where(Evento.data_inicial < dia_seguinte)
+
+    if filtros.get("vagas"):
+        ativas = (
+            db.select(func.count(Inscricao.id))
+            .where(Inscricao.evento_id == Evento.id, Inscricao.status == "ativa")
+            .scalar_subquery()
+        )
+        consulta = consulta.where(
+            Evento.status != "cancelado",
+            Evento.data_fim >= datetime.now(),
+            ativas < Evento.vagas,
+        )
+
+    return db.session.scalars(consulta.order_by(Evento.data_inicial)).all()
+
+def listar_categoria():
+    consulta = (
+        db.select(func.min(Evento.categoria))
+        .group_by(func.lower(Evento.categoria))
+        .order_by(func.lower(Evento.categoria))
+    )
+    return db.session.scalars(consulta).all()
 
 def buscar_evento(id):
     return db.get_or_404(Evento, id, description="Evento não encontrado.")
