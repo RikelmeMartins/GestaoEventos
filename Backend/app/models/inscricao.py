@@ -20,3 +20,4 @@ class Inscricao(db.Model):
     usuario = db.relationship("Usuario", back_populates="inscricoes")
     evento = db.relationship("Evento", back_populates="inscricoes")
     presencas = db.relationship("Presenca", back_populates="inscricao", cascade="all, delete-orphan")
+    certificado = db.relationship("Certificado", back_populates="inscricao", uselist=False)

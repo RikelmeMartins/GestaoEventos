@@ -18,4 +18,16 @@ export function errosDosCampos(erro) {
     return erro.response?.data?.detalhes ?? {};
 }
 
+export async function mensagemErroArquivo(erro) {
+    const corpo = erro.response?.data;
+    if (corpo instanceof Blob) {
+        try {
+            return JSON.parse(await corpo.text()).erro ?? "Erro inesperado.";
+        } catch {
+            return "Erro inesperado.";
+        }
+    }
+    return mensagemErro(erro);
+}
+
 export default api;
