@@ -231,6 +231,10 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .cartao-inscricao .info { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .acoes-inscricao { flex: none; }
 
+.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
+.filtro, .filtro-data input { height: 36px; padding: 0 10px; border: 1px solid var(--control); border-radius: var(--radius-control); background: var(--surface); color: var(--text); }
+.filtro-data, .filtro-check { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+
 @media (max-width: 1000px) {
   .programacao, .sobre { grid-column: 1 / -1; }
 }
@@ -272,7 +276,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
   .numeros { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .numeros div:nth-child(3) { border-left: 0; }
   .numeros div:nth-child(n + 3) { border-top: 1px solid var(--border); }
-  .numeros div:last-child:nth-child(odd) { grid-column: 1 / -1; } /* número ímpar de itens: o último ocupa a linha toda */
+  .numeros div:last-child:nth-child(odd) { grid-column: 1 / -1; } 
   .botao-grande { height: 44px; }
 
   .tabela-inscritos td.col-presenca { order: -1; margin-right: 12px; }
@@ -285,4 +289,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
   .cartao-inscricao { flex-wrap: wrap; }
   .acoes-inscricao { flex-basis: 100%; }
   .acoes-inscricao .botao { width: 100%; }
+
+  .filtros .busca, .filtro { width: 100%; }
+  .filtro-data { flex: 1; }
+  .filtro-data input { width: 100%; }
 }
