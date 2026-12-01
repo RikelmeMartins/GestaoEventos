@@ -35,6 +35,18 @@ def motivo_sem_direito(inscricao, frequencia):
         return f"Sua frequência foi de {frequencia}%. O mínimo para o certificado é {evento.frequencia_minima}%."
     return None
 
+def resumo_inscricao(inscricao):
+    frequencia, carga = resumo_frequencia(inscricao)
+    motivo = motivo_sem_direito(inscricao, frequencia)
+    return {
+        "frequencia": frequencia,
+        "carga_horaria": formatar_horas(carga),
+        "frequencia_minima": inscricao.evento.frequencia_minima,
+        "certificado_disponivel": motivo is None,
+        "motivo": motivo,
+        "codigo_certificado": inscricao.certificado.codigo if inscricao.certificado else None,
+    }
+
 def novo_codigo():
     bruto = secrets.token_hex(6).upper()
     return f"{bruto[:4]}-{bruto[4:8]}-{bruto[8:]}"

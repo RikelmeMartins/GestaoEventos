@@ -39,6 +39,7 @@ export default function Topo() {
 
             <nav aria-label="Principal">
                 <NavLink to="/" end>Eventos</NavLink>
+                {usuario && <NavLink to="/inscricoes">Minhas inscrições</NavLink>}
                 {ehOrganizador && <NavLink to="/painel">Meus eventos</NavLink>}
             </nav>
 
@@ -51,6 +52,7 @@ export default function Topo() {
             {aberto && (
                 <div className="menu-sheet">
                     <NavLink to="/" end onClick={fechar}>Eventos</NavLink>
+                    {usuario && <NavLink to="/inscricoes" onClick={fechar}>Minhas inscrições</NavLink>}
                     {ehOrganizador && <NavLink to="/painel" onClick={fechar}>Meus eventos</NavLink>}
                     {conta}
                 </div>
