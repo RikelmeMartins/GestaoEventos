@@ -226,6 +226,11 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .conferir-arquivo { display: grid; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 .campo input[type="file"] { height: auto; padding: 8px; }
 
+.lista-inscricoes { display: grid; gap: 12px; margin-top: 20px; list-style: none; padding: 0; }
+.cartao-inscricao { display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); }
+.cartao-inscricao .info { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.acoes-inscricao { flex: none; }
+
 @media (max-width: 1000px) {
   .programacao, .sobre { grid-column: 1 / -1; }
 }
@@ -276,4 +281,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
   .tabela-inscritos td.col-email { order: 2; }
   .tabela-inscritos td.col-data { order: 3; }
   .tabela-inscritos input[type="checkbox"] { width: 24px; height: 24px; }
+
+  .cartao-inscricao { flex-wrap: wrap; }
+  .acoes-inscricao { flex-basis: 100%; }
+  .acoes-inscricao .botao { width: 100%; }
 }

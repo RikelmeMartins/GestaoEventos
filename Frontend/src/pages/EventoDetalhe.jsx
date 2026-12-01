@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import FolhaCalendario from "../components/FolhaCalendario";
 import { useAuth } from "../contexts/AuthContext";
+import { baixarCertificado } from "../services/certificados";
 import api, { mensagemErro, mensagemErroArquivo } from "../services/api";
 import {
     NOMES_SITUACAO, agruparPorDia, baixarIcs, dataCurta, diaDaSemana, diasAte, duracaoEmDias, hora, periodo, rotulo, situacao,
@@ -149,16 +150,11 @@ export default function EventoDetalhe() {
         }
     }
 
-    async function baixarCertificado() {
+    async function certificado() {
         setErroInscricao("");
         setEnviando(true);
         try {
-            const { data } = await api.get(`/inscricoes/${minhaInscricao.id}/certificado`, { responseType: "blob" });
-            const link = document.createElement("a");
-            link.href = URL.createObjectURL(data);
-            link.download = `certificado - ${evento.titulo}.pdf`;
-            link.click();
-            URL.revokeObjectURL(link.href);
+            await baixarCertificado(minhaInscricao.id, evento.titulo);
         } catch (error) {
             setErroInscricao(await mensagemErroArquivo(error));
         } finally {
@@ -253,7 +249,7 @@ export default function EventoDetalhe() {
             {erroInscricao && <p className="erro" role="alert">{erroInscricao}</p>}
             {minhaInscricao && s === "encerrado" && (
                 <div className="acoes-certificado">
-                    <button className="botao botao-principal" onClick={baixarCertificado} disabled={enviando}>
+                    <button className="botao botao-principal" onClick={certificado} disabled={enviando}>
                         {enviando ? "Gerando…" : "Baixar certificado"}
                     </button>
                 </div>
