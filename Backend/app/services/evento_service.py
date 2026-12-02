@@ -7,6 +7,7 @@ from marshmallow import ValidationError
 from app.services.inscricao_service import contar_ativas
 from app.models.inscricao import Inscricao
 from app.models.usuario import Usuario
+from app.services.curso_service import validar_curso
 from datetime import datetime, time, timedelta
 from sqlalchemy import func, or_
 from sqlalchemy.orm import selectinload
@@ -51,6 +52,9 @@ def listar_eventos(args=None):
             ativas < Evento.vagas,
         )
 
+    if filtros.get("curso"):
+        consulta = consulta.where(or_(Evento.curso_id == filtros["curso"], Evento.curso_id.is_(None)))
+
     return db.session.scalars(consulta.order_by(Evento.data_inicial)).all()
 
 def listar_categoria():
@@ -65,7 +69,9 @@ def buscar_evento(id):
     return db.get_or_404(Evento, id, description="Evento não encontrado.")
 
 def criar_evento(dados):
-    evento = Evento(**evento_schema.load(dados), organizador_id=usuario_atual())
+    novos = evento_schema.load(dados)
+    validar_curso(novos.get("curso_id"))
+    evento = Evento(**novos, organizador_id=usuario_atual())
     db.session.add(evento)
     db.session.commit()
     return evento
@@ -84,6 +90,7 @@ def atualizar_evento(id, dados, parcial=False):
         dados = {**atuais, **dados}
 
     novos = evento_schema.load(dados)
+    validar_curso(novos.get("curso_id"))
     validar_mudancas(evento, novos)
 
     for campo, valor in novos.items():

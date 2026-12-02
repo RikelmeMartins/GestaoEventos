@@ -79,3 +79,9 @@ def confirmar_2fa():
 def desativar_2fa():
     dois_fatores_service.desativar(request.get_json(silent=True))
     return jsonify({"mensagem": "Verificação em duas etapas desativada."})
+
+@bp.patch("/me/curso")
+@jwt_required()
+def alterar_meu_curso():
+    usuario = usuario_services.alterar_meu_curso(request.get_json(silent=True))
+    return jsonify(usuario_schema.dump(usuario))

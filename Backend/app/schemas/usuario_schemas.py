@@ -1,5 +1,6 @@
 from marshmallow import fields, Schema, validate
 from app.models.usuario import PERFIL
+from app.schemas.curso_schemas import CursoSchema
 
 class UsuarioSchema(Schema):
     id = fields.Int(dump_only=True)
@@ -8,6 +9,7 @@ class UsuarioSchema(Schema):
     senha = fields.Str(required=True, load_only=True, validate=validate.Length(min=8, max=128))
     perfil = fields.Str(dump_only=True)
     dois_fatores_ativo = fields.Bool(dump_only=True)
+    curso = fields.Nested(CursoSchema, dump_only=True)
 
 class LoginSchema(Schema):
     email = fields.Str(required=True)
