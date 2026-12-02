@@ -14,6 +14,8 @@ class Usuario(db.Model):
     token_versao = db.Column(db.Integer, nullable=False, default=0, server_default="0")
     totp_secreto = db.Column(db.String(32))
     dois_fatores_ativo = db.Column(db.Boolean, nullable=False, default=False, server_default="false")
+    curso_id = db.Column(db.Integer, db.ForeignKey("cursos.id"), index=True)
+    curso = db.relationship("Curso")
     codigos_recuperacao = db.relationship("CodigoRecuperacao", cascade="all, delete-orphan")
     inscricoes = db.relationship("Inscricao", back_populates="usuario")
 
