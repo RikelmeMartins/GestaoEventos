@@ -12,7 +12,11 @@ inscritos_schema = InscritoSchema(many=True)
 
 @bp.get("/")
 def listar():
-    return jsonify(eventos_schema.dump(evento_service.listar_eventos()))
+    return jsonify(eventos_schema.dump(evento_service.listar_eventos(request.args)))
+
+@bp.get("/categorias")
+def categorias():
+    return jsonify(evento_service.listar_categoria())
 
 @bp.get("/<int:id>")
 def detalhar(id):

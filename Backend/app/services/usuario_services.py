@@ -9,12 +9,15 @@ from app.auth import usuario_atual
 from app.models.redefinicao_senha import RedefinicaoSenha
 from app.services.email_service import enviar_email
 from app.schemas.usuario_schemas import UsuarioSchema, LoginSchema, AlterarPerfilSchema, EsqueciSenhaSchema, RedefinirSenhaSchema
+from app.schemas.curso_schemas import AlterarCursoSchema
+from app.services.curso_service import validar_curso
 
 usuario_schema = UsuarioSchema()
 login_schema = LoginSchema()
 alterar_perfil_schema = AlterarPerfilSchema()
 esqueci_senha_schema = EsqueciSenhaSchema()
 redefinir_senha_schema = RedefinirSenhaSchema()
+alterar_curso_schema = AlterarCursoSchema()
 
 VALIDADE_REDEFINICAO = timedelta(minutes=30)
 
@@ -110,3 +113,11 @@ def redefinir_senha(dados):
     usuario.encerrar_sessoes()
     pedido.usado_em = datetime.now()
     db.session.commit()
+
+def alterar_meu_curso(dados):
+    curso_id = alterar_curso_schema.load(dados or {})["curso_id"]
+    validar_curso(curso_id)
+    usuario = buscar_usuario(usuario_atual())
+    usuario.curso_id = curso_id
+    db.session.commit
+    return usuario
