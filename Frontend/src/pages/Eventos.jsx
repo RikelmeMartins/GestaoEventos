@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import api, { mensagemErro } from "../services/api";
 import { MESES, NOMES_SITUACAO, diasAte, periodo, rotulo, situacao } from "../utils/datas";
 import FaixaSemestre from "../components/FaixaSemestre";
+import { useAuth } from "../contexts/AuthContext";
 
 const ABAS = [
     { id: "proximos", nome: "Próximos", inclui: (s) => s === "proximo" || s === "acontecendo", vazio: "Nenhum evento marcado para os próximos dias." },
@@ -11,7 +12,7 @@ const ABAS = [
     { id: "todos", nome: "Todos", inclui: () => true, vazio: "Nenhum evento cadastrado." },
 ];
 
-const FILTROS = ["busca", "categoria", "de", "ate", "vagas"];
+const FILTROS = ["busca", "categoria", "curso", "de", "ate", "vagas"];
 
 function quandoComeca(iso) {
     const dias = diasAte(iso);
@@ -53,6 +54,8 @@ export default function Eventos() {
     const [tentativa, setTentativa] = useState(0);
     const [abaAtual, setAbaAtual] = useState("proximos");
     const [busca, setBusca] = useState(params.get("busca") ?? "");
+    const { usuario } = useAuth();
+    const [cursos, setCursos] = useState([]);
 
     const consulta = params.toString();
     const temFiltro = FILTROS.some((nome) => params.get(nome));
@@ -75,6 +78,12 @@ export default function Eventos() {
         api.get("/eventos/categorias")
             .then((resposta) => setCategorias(resposta.data))
             .catch(() => setCategorias([]));
+    }, []);
+
+    useEffect(() => {
+        api.get("/cursos/")
+            .then((resposta) => setCursos(resposta.data))
+            .catch(() => setCursos([]));
     }, []);
 
     useEffect(() => {
@@ -151,6 +160,22 @@ export default function Eventos() {
 
                     <select
                         className="filtro"
+                        aria-label="Curso"
+                        value={params.get("curso") ?? ""}
+                        onChange={(e) => mudarFiltro("curso", e.target.value)}
+                    >
+                        <option value="">Todos os cursos</option>
+                        {cursos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+                    </select>
+
+                    {usuario?.curso && params.get("curso") !== String(usuario.curso.id) && (
+                        <button className="botao" onClick={() => mudarFiltro("curso", String(usuario.curso.id))}>
+                            Do meu curso ({usuario.curso.sigla})
+                        </button>
+                    )}
+
+                    <select
+                        className="filtro"
                         aria-label="Categoria"
                         value={params.get("categoria") ?? ""}
                         onChange={(e) => mudarFiltro("categoria", e.target.value)}
@@ -214,7 +239,9 @@ export default function Eventos() {
                                             {aba.id === "todos" && s !== "proximo" && <span className={`pilula ${s}`}>{NOMES_SITUACAO[s]}</span>}
                                             {aba.id === "proximos" && s === "acontecendo" && <span className="pilula acontecendo">{NOMES_SITUACAO[s]}</span>}
                                         </div>
-                                        <p className="sublinha">{rotulo(evento.categoria)} · {evento.organizador?.nome ?? "—"}</p>
+                                        <p className="sublinha">
+                                            {rotulo(evento.categoria)} · {evento.curso?.sigla ?? "Todos os cursos"} · {evento.organizador?.nome ?? "—"}
+                                        </p>
                                     </td>
                                     <td className="col-quando">{periodo(evento.data_inicial, evento.data_fim)}</td>
                                     <td className="col-local">{evento.local}</td>

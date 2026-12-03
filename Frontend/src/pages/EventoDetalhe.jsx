@@ -281,6 +281,7 @@ export default function EventoDetalhe() {
                         <div><dt>Responsável</dt><dd>{evento.organizador?.nome ?? "—"}</dd></div>
                         <div><dt>Local</dt><dd>{evento.local}</dd></div>
                         <div><dt>Categoria</dt><dd>{rotulo(evento.categoria)}</dd></div>
+                        <div><dt>Curso</dt><dd>{evento.curso?.nome ?? "Aberto a todos os cursos"}</dd></div>
                         <div><dt>Publicado em</dt><dd>{evento.criado_em ? dataCurta(evento.criado_em) : "—"}</dd></div>
                     </dl>
                     {podeGerenciar && (

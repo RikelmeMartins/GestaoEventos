@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { useAuth } from "../contexts/AuthContext";
 import api, { mensagemErro } from "../services/api";
@@ -15,6 +15,10 @@ export default function MinhaConta() {
     const [erro, setErro] = useState("");
     const [aviso, setAviso] = useState("");
     const [enviando, setEnviando] = useState(false);
+    const [cursos, setCursos] = useState([]);
+    const [cursoEscolhido, setCursoEscolhido] = useState(usuario.curso ? String(usuario.curso.id) : "");
+    const [avisoCurso, setAvisoCurso] = useState("");
+    const [erroCurso, setErroCurso] = useState("");
 
     function limpar() {
         setCodigo("");
@@ -86,6 +90,27 @@ export default function MinhaConta() {
         setCodigos([]);
         setCopiado(false);
         setEtapa("inicio");
+    }
+
+    useEffect(() => {
+        api.get("/cursos/")
+            .then(({ data }) => setCursos(data))
+            .catch(() => setCursos([]));
+    }, []);
+
+    async function salvarCurso(e) {
+        e.preventDefault();
+        setAvisoCurso("");
+        setErroCurso("");
+        try {
+            const { data } = await api.patch("/usuarios/me/curso", {
+                curso_id: cursoEscolhido ? Number(cursoEscolhido) : null,
+            });
+            atualizarUsuario({ curso: data.curso });
+            setAvisoCurso("Curso salvo.");
+        } catch (error) {
+            setErroCurso(mensagemErro(error));
+        }
     }
 
     let conteudo;
@@ -182,6 +207,24 @@ export default function MinhaConta() {
         <div className="pagina-form">
             <h1>Minha conta</h1>
             <p>{usuario.nome} · {usuario.email}</p>
+            
+            <section className="painel">
+                <div className="painel-cabecalho">
+                    <h2>Meu curso</h2>
+                </div>
+                <form className="form" onSubmit={salvarCurso}>
+                    {avisoCurso && <p className="sucesso" role="status">{avisoCurso}</p>}
+                    {erroCurso && <p className="erro" role="alert">{erroCurso}</p>}
+                    <label className="campo">
+                        Curso que você faz
+                        <select value={cursoEscolhido} onChange={(e) => setCursoEscolhido(e.target.value)}>
+                            <option value="">Não informar</option>
+                            {cursos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+                        </select>
+                    </label>
+                    <button className="botao">Salvar curso</button>
+                </form>
+            </section>
 
             <section className="painel">
                 <div className="painel-cabecalho">

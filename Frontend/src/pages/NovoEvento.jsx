@@ -12,7 +12,7 @@ const CAMPOS = [
     { nome: "frequencia_minima", rotulo: "Frequência mínima para certificado (%) — 0 = qualquer presença", tipo: "number", min: 0, max: 100 },
 ];
 
-const VAZIO = { titulo: "", categoria: "", local: "", data_inicial: "", data_fim: "", vagas: "", frequencia_minima: "0", descricao: "" };
+const VAZIO = { titulo: "", categoria: "", curso_id: "", local: "", data_inicial: "", data_fim: "", vagas: "", frequencia_minima: "0", descricao: "" };
 
 export default function NovoEvento() {
     const { id } = useParams();
@@ -23,6 +23,13 @@ export default function NovoEvento() {
     const [erro, setErro] = useState("");
     const [campos, setCampos] = useState({});
     const [enviando, setEnviando] = useState(false);
+    const [cursos, setCursos] = useState([])
+
+    useEffect(() => {
+        api.get("/cursos/")
+            .then(({ data }) => setCursos(data))
+            .catch(() => setCursos([]));
+    }, []);
 
     useEffect(() => {
     if (!editando) return;
@@ -50,7 +57,11 @@ export default function NovoEvento() {
         setCampos({});
         setEnviando(true);
         try {
-            const corpo = { ...dados, vagas: Number(dados.vagas), frequencia_minima: Number(dados.frequencia_minima), descricao: dados.descricao || null };
+            const corpo = { 
+                ...dados, vagas: Number(dados.vagas), 
+                frequencia_minima: Number(dados.frequencia_minima), 
+                curso_id: dados.curso_id ? Number(dados.curso_id) : null, 
+                descricao: dados.descricao || null };
             const { data } = editando
                 ? await api.put(`/eventos/${id}`, corpo)
                 : await api.post("/eventos/", corpo);
@@ -93,6 +104,15 @@ export default function NovoEvento() {
                         </label>
                     ))}
 
+                    <label className="campo">
+                        Curso
+                        <select name="curso_id" value={dados.curso_id} onChange={alterar} aria-invalid={Boolean(campos.curso_id)}>
+                            <option value="">Aberto a todos os cursos</option>
+                            {cursos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+                        </select>
+                        {campos.curso_id && <span className="erro-campo">{campos.curso_id[0]}</span>}
+                    </label>
+                    
                     <label className="campo">
                         Descrição (opcional)
                         <textarea name="descricao" value={dados.descricao} onChange={alterar} />
