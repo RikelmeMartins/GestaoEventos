@@ -41,7 +41,7 @@ def resumo_evento(evento, agora):
         "certificados": None,
     }
 
-    frequencia = []
+    frequencias = []
     if s == "encerrado" and ativas:
         frequencias = [resumo_frequencia(i)[0] for i in ativas]
         linha["frequencia_media"] = round(sum(frequencias) / len(frequencias))
