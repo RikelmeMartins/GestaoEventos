@@ -237,8 +237,33 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
 .pagina-form .painel + .painel { margin-top: var(--gap); }
 
+.indicadores { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.grade-dashboard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin-bottom: var(--gap); align-items: start; }
+
+.colunas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; height: 200px; list-style: none; padding: 0; }
+.colunas li { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.colunas .trilho { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; border-bottom: 1px solid var(--border); }
+.colunas .coluna { width: 100%; max-width: 40px; min-height: 2px; background: var(--accent); border-radius: 4px 4px 0 0; }
+.colunas .valor { font-size: 13px; color: var(--text); }
+.colunas .rotulo { font-size: 12px; color: var(--muted); }
+
+.barras { display: grid; gap: 10px; list-style: none; padding: 0; }
+.barras li { display: grid; grid-template-columns: minmax(0, 170px) 1fr 40px; align-items: center; gap: 12px; }
+.barras .rotulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barras .num { text-align: right; }
+.trilho-barra { height: 12px; }
+.barra { display: block; height: 100%; min-width: 2px; background: var(--accent); border-radius: 0 4px 4px 0; }
+
+.rolagem-x { overflow-x: auto; }
+.tabela-dados { width: 100%; min-width: 680px; border-collapse: collapse; }
+.tabela-dados th { padding: 0 16px 8px 0; text-align: left; font-size: var(--fs-small); font-weight: 400; color: var(--muted); white-space: nowrap; }
+.tabela-dados td { padding: 10px 16px 10px 0; border-top: 1px solid var(--border); vertical-align: middle; }
+.tabela-dados .num { text-align: right; white-space: nowrap; }
+.tabela-dados th:last-child, .tabela-dados td:last-child { padding-right: 0; }
+
 @media (max-width: 1000px) {
   .programacao, .sobre { grid-column: 1 / -1; }
+  .grade-dashboard { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {
