@@ -41,7 +41,13 @@ def eu():
 @bp.get("/")
 @perfil_requerido("administrador")
 def listar():
-    return jsonify(usuarios_schema.dump(usuario_services.listar_usuarios()))
+    return jsonify(usuarios_schema.dump(usuario_services.listar_usuarios(request.args)))
+
+@bp.post("/<int:id>/encerrar-sessoes")
+@perfil_requerido("administrador")
+def encerrar_sessoes(id):
+    usuario_services.encerrar_sessoes_de(id)
+    return jsonify({"mensagem": "Sessões encerradas. A pessoa precisará entrar de novo."})
 
 @bp.patch("/<int:id>/perfil")
 @perfil_requerido("administrador")

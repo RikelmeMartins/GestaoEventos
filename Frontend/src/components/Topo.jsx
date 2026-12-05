@@ -7,7 +7,7 @@ import Marca from "./Marca";
 const NOMES_PERFIL = { participante: "Participante", organizador: "Organizador", administrador: "Administrador"};
 
 export default function Topo() {
-    const { usuario, logout, ehOrganizador } = useAuth();
+    const { usuario, logout, ehOrganizador, ehAdmin } = useAuth();
     const navigate = useNavigate();
     const [aberto, setAberto] = useState(false);
 
@@ -42,6 +42,7 @@ export default function Topo() {
                 {usuario && <NavLink to="/inscricoes">Minhas inscrições</NavLink>}
                 {ehOrganizador && <NavLink to="/painel" end>Meus eventos</NavLink>}
                 {ehOrganizador && <NavLink to="/painel/dashboard">Dashboard</NavLink>}
+                {ehAdmin && <NavLink to="/admin">Admin</NavLink>}
             </nav>
 
             <div className="conta">{conta}</div>
@@ -56,6 +57,7 @@ export default function Topo() {
                     {usuario && <NavLink to="/inscricoes" onClick={fechar}>Minhas inscrições</NavLink>}
                     {ehOrganizador && <NavLink to="/painel" end onClick={fechar}>Meus eventos</NavLink>}
                     {ehOrganizador && <NavLink to="/painel/dashboard" onClick={fechar}>Dashboard</NavLink>}
+                    {ehAdmin && <NavLink to="/admin" onClick={fechar}>Admin</NavLink>}
                     {conta}
                 </div>
             )}
