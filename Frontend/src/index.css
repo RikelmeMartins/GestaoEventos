@@ -261,6 +261,18 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .tabela-dados .num { text-align: right; white-space: nowrap; }
 .tabela-dados th:last-child, .tabela-dados td:last-child { padding-right: 0; }
 
+.secao-admin { display: grid; gap: 16px; margin-top: 20px; }
+.form-curso { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.form-curso .nome-curso { flex: 1 1 260px; }
+.form-curso .sigla { flex: 0 0 110px; }
+.lista-cursos { list-style: none; padding: 0; }
+.linha-curso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+.lista-cursos li:first-child .linha-curso, .lista-cursos li.linha-curso:first-child { border-top: 0; }
+.linha-curso .nome-curso { flex: 1 1 220px; min-width: 0; }
+.linha-curso .sigla { flex: 0 0 90px; width: 90px; }
+.acoes-curso { display: flex; gap: 16px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
 @media (max-width: 1000px) {
   .programacao, .sobre { grid-column: 1 / -1; }
   .grade-dashboard { grid-template-columns: 1fr; }

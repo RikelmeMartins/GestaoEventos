@@ -15,6 +15,7 @@ import MinhaConta from "./pages/MinhaConta";
 import Validar from "./pages/Validar";
 import MinhasInscricoes from "./pages/MinhasInscricoes";
 import Dashboard from "./pages/Dashboard";
+import Admin from "./pages/Admin";
 
 function NaoEncontrada() {
   return (
@@ -48,6 +49,7 @@ export default function App() {
           <Route path="/conta" element={<RotaProtegida todos><MinhaConta /></RotaProtegida>} />
           <Route path="/inscricoes" element={<RotaProtegida todos><MinhasInscricoes /></RotaProtegida>} />
           <Route path="/painel/dashboard" element={<RotaProtegida><Dashboard /></RotaProtegida>} />
+          <Route path="/admin" element={<RotaProtegida admin><Admin /></RotaProtegida>} />
           <Route path="/validar/:codigo?" element={<Validar />} />
           <Route path="*" element={<NaoEncontrada />} />
         </Routes>
