@@ -8,9 +8,11 @@ from app.models.usuario import Usuario
 from app.auth import usuario_atual
 from app.models.redefinicao_senha import RedefinicaoSenha
 from app.services.email_service import enviar_email
-from app.schemas.usuario_schemas import UsuarioSchema, LoginSchema, AlterarPerfilSchema, EsqueciSenhaSchema, RedefinirSenhaSchema
+from app.schemas.usuario_schemas import UsuarioSchema, LoginSchema, AlterarPerfilSchema, EsqueciSenhaSchema, RedefinirSenhaSchema, FiltroUsuarioSchema
 from app.schemas.curso_schemas import AlterarCursoSchema
 from app.services.curso_service import validar_curso
+from sqlalchemy import or_
+from sqlalchemy.orm import selectinload
 
 usuario_schema = UsuarioSchema()
 login_schema = LoginSchema()
@@ -18,6 +20,7 @@ alterar_perfil_schema = AlterarPerfilSchema()
 esqueci_senha_schema = EsqueciSenhaSchema()
 redefinir_senha_schema = RedefinirSenhaSchema()
 alterar_curso_schema = AlterarCursoSchema()
+filtro_usuarios_schema = FiltroUsuarioSchema()
 
 VALIDADE_REDEFINICAO = timedelta(minutes=30)
 
@@ -53,8 +56,26 @@ def autenticar(dados):
         abort(401, description="E-mail ou senha inválidos.")
     return usuario
 
-def listar_usuarios():
-    return db.session.scalars(db.select(Usuario).order_by(Usuario.nome)).all()
+def listar_usuarios(args=None):
+    filtros = filtro_usuarios_schema.load(args or {})
+    consulta = db.select(Usuario).options(selectinload(Usuario.curso)).order_by(Usuario.nome)
+
+    termo = filtros.get("busca", "").strip()
+    if termo:
+        consulta = consulta.where(or_(
+            Usuario.nome.icontains(termo, autoescape=True),
+            Usuario.email.icontains(termo, autoescape=True),
+        ))
+
+    if filtros.get("perfil"):
+        consulta = consulta.where(Usuario.perfil == filtros["perfil"])
+
+    return db.session.scalars(consulta).all()
+
+def encerrar_sessoes_de(id):
+    usuario = buscar_usuario(id)
+    usuario.encerrar_sessoes()
+    db.session.commit()
 
 def alterar_perfil(id, dados):
     perfil = alterar_perfil_schema.load(dados)["perfil"]    
