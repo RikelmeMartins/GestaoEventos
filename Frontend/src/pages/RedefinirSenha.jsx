@@ -1,11 +1,16 @@
-import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import api, { errosDosCampos, mensagemErro } from "../services/api";
 
 export default function RedefinirSenha() {
-    const [params] = useSearchParams();
-    const token = params.get("token");
+    const [token] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get("token"));
     const navigate = useNavigate();
+
+    useEffect(() => {
+        if (window.location.hash) {
+            window.history.replaceState(null, "", window.location.pathname);
+        }
+    }, []);
 
     const [senha, setSenha] = useState("");
     const [confirmacao, setConfirmacao] = useState("");

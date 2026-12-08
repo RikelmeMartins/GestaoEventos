@@ -30,7 +30,7 @@ export default function EsqueciSenha() {
             {mensagem ? (
                 <div className="painel form">
                     <p className="sucesso" role="status">{mensagem}</p>
-                    <p>O link vale por 30 minutos. Confira também a caixa de spam.</p>
+                    <p>O link vale por 15 minutos. Confira também a caixa de spam.</p>
                 </div>
             ) : (
                 <form className="painel form" onSubmit={enviar}>

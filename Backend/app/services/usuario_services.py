@@ -22,7 +22,8 @@ redefinir_senha_schema = RedefinirSenhaSchema()
 alterar_curso_schema = AlterarCursoSchema()
 filtro_usuarios_schema = FiltroUsuarioSchema()
 
-VALIDADE_REDEFINICAO = timedelta(minutes=30)
+VALIDADE_REDEFINICAO = timedelta(minutes=15)
+MINUTOS_VALIDADE = int(VALIDADE_REDEFINICAO.total_seconds() // 60)
 
 def buscar_usuario(id):
     return db.get_or_404(Usuario, id, description="Usuário não encontrado.")
@@ -92,12 +93,7 @@ def alterar_perfil(id, dados):
 def hash_token(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
-def solicitar_redefinicao(dados):
-    email = esqueci_senha_schema.load(dados)["email"].strip().lower()
-    usuario = buscar_usuario_email(email)
-    if usuario is None:
-        return
-
+def enviar_link_redefinicao(usuario):
     agora = datetime.now()
     pendentes = db.select(RedefinicaoSenha).filter_by(usuario_id=usuario.id, usado_em=None)
     for pedido in db.session.scalars(pendentes):
@@ -105,26 +101,58 @@ def solicitar_redefinicao(dados):
 
     token = secrets.token_urlsafe(32)
     db.session.add(RedefinicaoSenha(
-        usuario_id = usuario.id,
-        token_hash = hash_token(token),
-        expira_em = agora + VALIDADE_REDEFINICAO,
+        usuario_id=usuario.id,
+        token_hash=hash_token(token),
+        expira_em=agora + VALIDADE_REDEFINICAO,
     ))
     db.session.commit()
 
-    link = f"{current_app.config['FRONTEND_URL']}/redefinir-senha?token={token}"
+    link = f"{current_app.config['FRONTEND_URL']}/redefinir-senha#token={token}"
     enviar_email(
         usuario.email,
         "Redefinição de senha - Pauta",
         f"Olá, {usuario.nome}!\n\n"
         "Recebemos um pedido para redefinir a senha da sua conta no Pauta.\n"
-        "Para criar uma nova senha, acesse o link abaixo (válido por 30 minutos):\n\n"
+        f"Para criar uma nova senha, acesse o link abaixo. Ele vale por {MINUTOS_VALIDADE} minutos "
+        "e só pode ser usado uma vez:\n\n"
         f"{link}\n\n"
         "Se não foi você, ignore este e-mail: sua senha continua a mesma.",
     )
 
+
+def solicitar_redefinicao(dados):
+    email = esqueci_senha_schema.load(dados)["email"].strip().lower()
+    usuario = buscar_usuario_email(email)
+    if usuario is not None:
+        enviar_link_redefinicao(usuario)
+
+
+def solicitar_minha_redefinicao():
+    enviar_link_redefinicao(buscar_usuario(usuario_atual()))
+
+
+def avisar_senha_alterada(usuario):
+    quando = datetime.now().strftime("%d/%m/%Y às %H:%M")
+    url = current_app.config["FRONTEND_URL"]
+    enviar_email(
+        usuario.email,
+        "Sua senha foi alterada - Pauta",
+        f"Olá, {usuario.nome}!\n\n"
+        f"A senha da sua conta no Pauta foi alterada em {quando}.\n"
+        "Por segurança, todas as sessões abertas foram encerradas.\n\n"
+        "Se foi você, não precisa fazer nada.\n"
+        f"Se NÃO foi você, peça uma nova senha agora em {url}/esqueci-senha "
+        "e avise a administração do sistema.",
+    )
+
+
 def redefinir_senha(dados):
     dados = redefinir_senha_schema.load(dados)
-    pedido = db.session.scalar(db.select(RedefinicaoSenha).filter_by(token_hash=hash_token(dados["token"])))
+    pedido = db.session.scalar(
+        db.select(RedefinicaoSenha)
+        .filter_by(token_hash=hash_token(dados["token"]))
+        .with_for_update()
+    )
 
     if pedido is None or pedido.usado_em is not None or pedido.expira_em < datetime.now():
         abort(400, description="Este link é inválido ou expirou. Peça um novo.")
@@ -134,11 +162,12 @@ def redefinir_senha(dados):
     usuario.encerrar_sessoes()
     pedido.usado_em = datetime.now()
     db.session.commit()
+    avisar_senha_alterada(usuario)
 
 def alterar_meu_curso(dados):
     curso_id = alterar_curso_schema.load(dados or {})["curso_id"]
     validar_curso(curso_id)
     usuario = buscar_usuario(usuario_atual())
     usuario.curso_id = curso_id
-    db.session.commit
+    db.session.commit()
     return usuario

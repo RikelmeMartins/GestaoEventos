@@ -14,6 +14,9 @@ def create_app(config_class=None):
     app.config.from_object(config_class)
     app.json.ensure_ascii = False
     validar_config(app)
+    url = app.config["FRONTEND_URL"]
+    if not url.startswith(("http://", "https://")) or url.endswith("/"):
+        raise RuntimeError("FRONTEND_URL precisa começar com http:// ou https:// e não pode terminar com /.")
 
     db.init_app(app)
     jwt.init_app(app)
