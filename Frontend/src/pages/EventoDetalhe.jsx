@@ -106,6 +106,7 @@ export default function EventoDetalhe() {
     const [minhaInscricao, setMinhaInscricao] = useState(null);
     const [enviando, setEnviando] = useState(false);
     const [erroInscricao, setErroInscricao] = useState("");
+    const [avisoInscricao, setAvisoInscricao] = useState("");
 
     const carregar = useCallback(async () => {
         try {
@@ -129,6 +130,7 @@ export default function EventoDetalhe() {
         setEvento(null);
         setErro("");
         setErroInscricao("");
+        setAvisoInscricao("");
         carregar();
     }, [carregar]);
 
@@ -138,10 +140,15 @@ export default function EventoDetalhe() {
             return;
         }
         setErroInscricao("");
+        setAvisoInscricao("");
         setEnviando(true);
         try {
-            if (inscrito) await api.delete(`/eventos/${id}/inscricao`);
-            else await api.post(`/eventos/${id}/inscricao`);
+            if (inscrito) {
+                await api.delete(`/eventos/${id}/inscricao`);
+            } else {
+                await api.post(`/eventos/${id}/inscricao`);
+                setAvisoInscricao(`Inscrição confirmada! Enviamos os detalhes para ${usuario.email}.`);
+            }
             await carregar();
         } catch (err) {
             setErroInscricao(mensagemErro(err));
@@ -245,7 +252,7 @@ export default function EventoDetalhe() {
             </header>
 
             {podeSalvar && <div className="acoes-celular">{botaoInscricao}{botaoAgenda}</div>}
-
+            {avisoInscricao && <p className="sucesso" role="status">{avisoInscricao}</p>}
             {erroInscricao && <p className="erro" role="alert">{erroInscricao}</p>}
             {minhaInscricao && s === "encerrado" && (
                 <div className="acoes-certificado">
