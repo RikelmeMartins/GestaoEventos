@@ -32,3 +32,25 @@ def app():
 @pytest.fixture()
 def client(app):
     return app.test_client()
+
+@pytest.fixture()
+def criar_usuario(app):
+    from app.models.usuario import Usuario
+
+    def _criar(email="ana@exemplo.com", senha="senha-segura-1", nome="Ana", perfil="participante"):
+        usuario = Usuario(nome=nome, email=email, perfil=perfil)
+        usuario.definir_senha(senha)
+        db.session.add(usuario)
+        db.session.commit()
+        return usuario
+
+    return _criar
+
+@pytest.fixture()
+def cabecalho(client):
+    def _cabecalho(email, senha="senha-segura-1"):
+        resposta = client.post("/api/usuarios/login", json={"email": email, "senha": senha})
+        assert resposta.status_code == 200, resposta.get_json()
+        return {"Authorization": f"Bearer {resposta.get_json()['token']}"}
+
+    return _cabecalho
