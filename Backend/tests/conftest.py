@@ -54,3 +54,23 @@ def cabecalho(client):
         return {"Authorization": f"Bearer {resposta.get_json()['token']}"}
 
     return _cabecalho
+
+@pytest.fixture()
+def dados_evento():
+    from datetime import datetime, timedelta
+
+    def _dados(**extra):
+        inicio = datetime.now() + timedelta(days=10)
+        base ={
+            "titulo": "Semana de Tecnologia",
+            "descricao": "Palestras e oficinas",
+            "categoria": "Tecnologia",
+            "data_inicial": inicio.isoformat(),
+            "data_fim": (inicio + timedelta(days=2)).isoformat(),
+            "local": "Auditório Central",
+            "vagas": 2,
+        }
+        base.update(extra)
+        return base
+
+    return _dados
