@@ -266,6 +266,15 @@ Os erros têm sempre o mesmo formato:
 { "erro": "Dados inválidos", "detalhes": { "campo": ["mensagem"] } }
 ```
 
+## Testes automatizados
+
+Os testes do backend usam `pytest` e um banco SQLite em memória (não mexem no PostgreSQL de desenvolvimento).
+
+```bash
+cd Backend
+python -m pytest -q
+```
+
 ## Autores
 
 Rikelme Martins — [GitHub](https://github.com/RikelmeMartins)
