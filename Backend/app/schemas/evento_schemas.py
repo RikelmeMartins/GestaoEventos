@@ -3,7 +3,7 @@ from app.schemas.atividade_schemas import AtividadeSchema
 from app.services.inscricao_service import vagas_disponiveis
 from app.schemas.curso_schemas import CursoSchema
 
-class ResponsalvelSchema(Schema):
+class ResponsavelSchema(Schema):
     id = fields.Int()
     nome = fields.Str()
 
@@ -21,7 +21,7 @@ class EventoSchema(Schema):
     curso = fields.Nested(CursoSchema, dump_only=True)
     status = fields.Str(dump_only=True)
     criado_em = fields.DateTime(dump_only=True)
-    organizador = fields.Nested(ResponsalvelSchema, dump_only=True)
+    organizador = fields.Nested(ResponsavelSchema, dump_only=True)
     atividades = fields.Nested(AtividadeSchema, many=True, dump_only=True)
     vagas_disponiveis = fields.Function(vagas_disponiveis)
 
@@ -37,6 +37,7 @@ class FiltroEventosSchema(Schema):
 
     busca = fields.Str(validate=validate.Length(max=100))
     categoria = fields.Str(validate=validate.Length(max=50))
+    local = fields.Str(validate=validate.Length(max=200))
     de = fields.Date()
     ate = fields.Date()
     vagas = fields.Bool()

@@ -33,6 +33,10 @@ def listar_eventos(args=None):
     if filtros.get("categoria"):
         consulta = consulta.where(func.lower(Evento.categoria) == filtros["categoria"].lower())
 
+    local = filtros.get("local", "").strip()
+    if local:
+        consulta = consulta.where(Evento.local.icontains(local, autoescape=True))
+
     if filtros.get("de"):
         consulta = consulta.where(Evento.data_fim >= datetime.combine(filtros["de"], time.min))
 

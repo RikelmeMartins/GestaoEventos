@@ -67,6 +67,16 @@ def redefinir_senha():
     usuario_services.redefinir_senha(request.get_json())
     return jsonify({"mensagem": "Senha alterada. Entre com a nova senha."})
 
+@bp.post("/me/redefinir-senha")
+@limiter.limit("3 per hour")
+@jwt_required()
+def pedir_minha_redefinicao():
+    usuario_services.solicitar_minha_redefinicao()
+    return jsonify({
+        "mensagem": f"Enviamos um link para o seu e-mail. Ele vale por "
+                    f"{usuario_services.MINUTOS_VALIDADE} minutos."
+    })
+
 @bp.post("/2fa/iniciar")
 @jwt_required()
 def iniciar_2fa():

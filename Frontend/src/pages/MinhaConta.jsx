@@ -19,6 +19,9 @@ export default function MinhaConta() {
     const [cursoEscolhido, setCursoEscolhido] = useState(usuario.curso ? String(usuario.curso.id) : "");
     const [avisoCurso, setAvisoCurso] = useState("");
     const [erroCurso, setErroCurso] = useState("");
+    const [avisoSenha, setAvisoSenha] = useState("");
+    const [erroSenha, setErroSenha] = useState("");
+    const [enviandoSenha, setEnviandoSenha] = useState(false);
 
     function limpar() {
         setCodigo("");
@@ -110,6 +113,20 @@ export default function MinhaConta() {
             setAvisoCurso("Curso salvo.");
         } catch (error) {
             setErroCurso(mensagemErro(error));
+        }
+    }
+
+    async function pedirLinkSenha() {
+        setAvisoSenha("");
+        setErroSenha("");
+        setEnviandoSenha(true);
+        try {
+            const { data } = await api.post("/usuarios/me/redefinir-senha");
+            setAvisoSenha(data.mensagem);
+        } catch (error) {
+            setErroSenha(mensagemErro(error));
+        } finally {
+            setEnviandoSenha(false);
         }
     }
 
@@ -226,6 +243,23 @@ export default function MinhaConta() {
                 </form>
             </section>
 
+            <section className="painel">
+                <div className="painel-cabecalho">
+                    <h2>Senha</h2>
+                </div>
+                <div className="form">
+                    {avisoSenha && <p className="sucesso" role="status">{avisoSenha}</p>}
+                    {erroSenha && <p className="erro" role="alert">{erroSenha}</p>}
+                    <p>
+                        Para trocar a senha, enviamos um link para <strong>{usuario.email}</strong>.
+                        Assim, só quem tem acesso ao seu e-mail consegue fazer a troca.
+                    </p>
+                    <button type="button" className="botao" onClick={pedirLinkSenha} disabled={enviandoSenha}>
+                        {enviandoSenha ? "Enviando…" : "Enviar link para trocar a senha"}
+                    </button>
+                </div>
+            </section>
+            
             <section className="painel">
                 <div className="painel-cabecalho">
                     <h2>Verificação em duas etapas</h2>
