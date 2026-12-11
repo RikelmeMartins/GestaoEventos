@@ -71,3 +71,12 @@ def test_cancelar_evento_e_nao_editar_depois(client, criar_usuario, cabecalho, d
     assert client.post(f"/api/eventos/{evento['id']}/cancelar", headers=org).get_json()["status"] == "cancelado"
     assert client.post(f"/api/eventos/{evento['id']}/cancelar", headers=org).status_code == 409
     assert client.patch(f"/api/eventos/{evento['id']}", json={"titulo": "X"}, headers=org).status_code == 409
+
+def test_filtro_por_local(client, criar_usuario, cabecalho, dados_evento):
+    org = _organizador(criar_usuario, cabecalho)
+    client.post("/api/eventos/", json=dados_evento(), headers=org)
+    client.post("/api/eventos/", json=dados_evento(titulo="Feira de Artes", local="Biblioteca"), headers=org)
+
+    resposta = client.get("/api/eventos/?local=biblio").get_json()
+    assert [e["titulo"] for e in resposta] == ["Feira de Artes"]
+    assert client.get("/api/eventos/?local=ginasio").get_json() == []

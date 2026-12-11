@@ -37,6 +37,7 @@ class FiltroEventosSchema(Schema):
 
     busca = fields.Str(validate=validate.Length(max=100))
     categoria = fields.Str(validate=validate.Length(max=50))
+    local = fields.Str(validate=validate.Length(max=200))
     de = fields.Date()
     ate = fields.Date()
     vagas = fields.Bool()
