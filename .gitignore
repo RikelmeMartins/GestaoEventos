@@ -41,3 +41,4 @@ certificados_gerados/
 .DS_Store
 Thumbs.db
 desktop.ini
+.pytest_cache/

@@ -14,7 +14,7 @@ MESES_GRAFICO = 6
 def porcentagem(parte, total):
     return round(parte / total * 100) if total else 0
 
-def situação(evento, agora):
+def situacao(evento, agora):
     if evento.status == "cancelado":
         return "cancelado"
     if evento.data_fim < agora:
@@ -25,7 +25,7 @@ def situação(evento, agora):
 
 def resumo_evento(evento, agora):
     ativas = [i for i in evento.inscricoes if i.status == "ativa"]
-    s = situação(evento, agora)
+    s = situacao(evento, agora)
     linha = {
         "id": evento.id,
         "titulo": evento.titulo,
