@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { BadgeCheck, CalendarDays, Gauge, Percent, Ticket, UserCheck } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import api, { mensagemErro } from "../services/api";
 import { MESES, NOMES_SITUACAO, periodo } from "../utils/datas";
@@ -8,39 +9,46 @@ const porcento = (valor) => (valor === null ? "—" : `${valor}%`);
 
 function Indicadores({ dados }) {
     const itens = [
-        { rotulo: "Eventos", valor: dados.eventos, unidade: `${dados.proximos} por vir` },
-        { rotulo: "Inscrições", valor: dados.inscricoes },
-        { rotulo: "Ocupação", valor: porcento(dados.ocupacao), unidade: "das vagas" },
-        { rotulo: "Comparecimento", valor: porcento(dados.comparecimento), unidade: "nos encerrados" },
-        { rotulo: "Frequência média", valor: porcento(dados.frequencia_media) },
-        { rotulo: "Certificados", valor: dados.certificados, unidade: "liberados" },
+        { rotulo: "Eventos", valor: dados.eventos, extra: `${dados.proximos} por vir`, icone: CalendarDays, cor: "" },
+        { rotulo: "Inscrições", valor: dados.inscricoes, icone: Ticket, cor: "verde" },
+        { rotulo: "Ocupação das vagas", valor: porcento(dados.ocupacao), icone: Gauge, cor: "amarelo" },
+        { rotulo: "Comparecimento", valor: porcento(dados.comparecimento), extra: "nos encerrados", icone: UserCheck, cor: "rosa" },
+        { rotulo: "Frequência média", valor: porcento(dados.frequencia_media), icone: Percent, cor: "" },
+        { rotulo: "Certificados liberados", valor: dados.certificados, icone: BadgeCheck, cor: "verde" },
     ];
     return (
-        <dl className="numeros indicadores">
-            {itens.map((item) => (
-                <div key={item.rotulo}>
-                    <dt>{item.rotulo}</dt>
-                    <dd>{item.valor}{item.unidade && <small>{item.unidade}</small>}</dd>
-                </div>
+        <ul className="kpis kpis-linha kpis-seis" aria-label="Indicadores">
+            {itens.map(({ rotulo, valor, extra, icone: Icone, cor }) => (
+                <li key={rotulo} className="kpi">
+                    <span className={`kpi-icone ${cor}`}><Icone size={18} aria-hidden="true" /></span>
+                    <span className="kpi-rotulo">{rotulo}</span>
+                    <strong className="kpi-valor num">{valor}{extra && <small>{extra}</small>}</strong>
+                </li>
             ))}
-        </dl>
+        </ul>
     );
 }
 
 function InscricoesPorMes({ meses }) {
     const maior = Math.max(1, ...meses.map((m) => m.inscricoes));
+    const total = meses.reduce((soma, m) => soma + m.inscricoes, 0);
     return (
         <section className="painel" aria-labelledby="titulo-meses">
             <div className="painel-cabecalho">
                 <h2 id="titulo-meses">Inscrições por mês</h2>
-                <span className="total">últimos {meses.length} meses</span>
+                <span className="total">{total} nos últimos {meses.length} meses</span>
             </div>
             <ol className="colunas">
-                {meses.map((m) => {
+                {meses.map((m, indice) => {
                     const [ano, mes] = m.mes.split("-").map(Number);
                     const nome = `${MESES[mes - 1]}/${String(ano).slice(2)}`;
+                    const atual = indice === meses.length - 1;
                     return (
-                        <li key={m.mes} title={`${nome}: ${m.inscricoes} ${m.inscricoes === 1 ? "inscrição" : "inscrições"}`}>
+                        <li
+                            key={m.mes}
+                            className={atual ? "atual" : ""}
+                            title={`${nome}: ${m.inscricoes} ${m.inscricoes === 1 ? "inscrição" : "inscrições"}`}
+                        >
                             <span className="trilho">
                                 <span className="valor num">{m.inscricoes}</span>
                                 <span className="coluna" style={{ height: `${(m.inscricoes / maior) * 85}%` }} />
@@ -85,6 +93,7 @@ function TabelaEventos({ eventos }) {
         <section className="painel" aria-labelledby="titulo-desempenho">
             <div className="painel-cabecalho">
                 <h2 id="titulo-desempenho">Desempenho por evento</h2>
+                <span className="total">{eventos.length} {eventos.length === 1 ? "evento" : "eventos"}</span>
             </div>
             {eventos.length === 0 ? (
                 <p className="vazio">Nenhum evento ainda. <Link to="/painel/novo" className="botao-texto">Criar evento</Link></p>
@@ -105,12 +114,19 @@ function TabelaEventos({ eventos }) {
                             {eventos.map((e) => (
                                 <tr key={e.id}>
                                     <td>
-                                        <Link to={`/eventos/${e.id}`}>{e.titulo}</Link>
+                                        <Link to={`/eventos/${e.id}`} className="link-evento">{e.titulo}</Link>
                                         <p className="sublinha">{periodo(e.data_inicial, e.data_fim)}{e.curso && ` · ${e.curso}`}</p>
                                     </td>
                                     <td><span className={`pilula ${e.situacao}`}>{NOMES_SITUACAO[e.situacao]}</span></td>
                                     <td className="num">{e.inscritos}/{e.vagas}</td>
-                                    <td className="num">{e.ocupacao}%</td>
+                                    <td className="num">
+                                        <div className="freq-celula">
+                                            <span className="mini-trilho" aria-hidden="true">
+                                                <span style={{ width: `${e.ocupacao}%` }} />
+                                            </span>
+                                            <span className="num">{e.ocupacao}%</span>
+                                        </div>
+                                    </td>
                                     <td className="num">{porcento(e.frequencia_media)}</td>
                                     <td className="num">{e.certificados ?? "—"}</td>
                                 </tr>
@@ -141,6 +157,7 @@ export default function Dashboard() {
         <>
             <div className="titulo">
                 <div>
+                    <p className="sobretitulo">Relatórios</p>
                     <h1>Dashboard</h1>
                     <p>{ehAdmin ? "Números de todos os eventos do sistema." : "Números dos eventos que você organiza."}</p>
                 </div>
@@ -153,9 +170,9 @@ export default function Dashboard() {
                 </div>
             ) : !dados ? (
                 <div aria-busy="true">
-                    <span className="esqueleto" style={{ height: 82, marginBottom: 24 }} />
-                    <span className="esqueleto" style={{ height: 260, marginBottom: 24 }} />
-                    <span className="esqueleto" style={{ height: 200 }} />
+                    <span className="esqueleto" style={{ height: 120, marginBottom: 24, borderRadius: 16 }} />
+                    <span className="esqueleto" style={{ height: 280, marginBottom: 24, borderRadius: 16 }} />
+                    <span className="esqueleto" style={{ height: 200, borderRadius: 16 }} />
                 </div>
             ) : (
                 <>

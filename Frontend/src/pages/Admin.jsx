@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { GraduationCap, LogOut, Pencil, Plus, Search, ShieldCheck, Trash2, Users } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import api, { errosDosCampos, mensagemErro } from "../services/api";
+import { iniciais } from "../utils/texto";
 
 const PERFIS = [
     { id: "participante", nome: "Participante" },
@@ -69,17 +71,20 @@ function Usuarios() {
     }
 
     return (
-        <section className="secao-admin">
-            <div className="filtros">
-                <input
-                    className="busca"
-                    type="search"
-                    placeholder="Buscar por nome ou e-mail"
-                    aria-label="Buscar usuários"
-                    maxLength={100}
-                    value={busca}
-                    onChange={(e) => setBusca(e.target.value)}
-                />
+        <section className="painel secao-admin" aria-label="Usuários" aria-busy={carregando}>
+            <div className="barra-filtros">
+                <span className="campo-lupa">
+                    <Search size={16} aria-hidden="true" />
+                    <input
+                        className="busca"
+                        type="search"
+                        placeholder="Buscar por nome ou e-mail"
+                        aria-label="Buscar usuários"
+                        maxLength={100}
+                        value={busca}
+                        onChange={(e) => setBusca(e.target.value)}
+                    />
+                </span>
                 <select className="filtro" aria-label="Perfil" value={perfil} onChange={(e) => setPerfil(e.target.value)}>
                     <option value="">Todos os perfis</option>
                     {PERFIS.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
@@ -90,10 +95,10 @@ function Usuarios() {
             {aviso && <p className="sucesso" role="status">{aviso}</p>}
             {erro && <p className="erro" role="alert">{erro}</p>}
 
-            <div className="painel rolagem-x" aria-busy={carregando}>
-                {!carregando && usuarios.length === 0 ? (
-                    <p className="vazio">Nenhum usuário encontrado.</p>
-                ) : (
+            {!carregando && usuarios.length === 0 ? (
+                <p className="vazio">Nenhum usuário encontrado.</p>
+            ) : (
+                <div className="rolagem-x">
                     <table className="tabela-dados">
                         <thead>
                             <tr>
@@ -110,13 +115,21 @@ function Usuarios() {
                                 return (
                                     <tr key={u.id}>
                                         <td>
-                                            <strong>{u.nome}</strong>{souEu && " (você)"}
-                                            <p className="sublinha">{u.email}</p>
+                                            <div className="pessoa">
+                                                <span className="avatar" aria-hidden="true">{iniciais(u.nome)}</span>
+                                                <div>
+                                                    <strong>
+                                                        {u.nome}
+                                                        {souEu && <span className="pilula selo-voce">você</span>}
+                                                    </strong>
+                                                    <span>{u.email}</span>
+                                                </div>
+                                            </div>
                                         </td>
                                         <td>{u.curso?.sigla ?? "—"}</td>
                                         <td>
                                             {u.dois_fatores_ativo
-                                                ? <span className="pilula acontecendo">Ativa</span>
+                                                ? <span className="pilula positivo"><ShieldCheck size={13} aria-hidden="true" /> Ativa</span>
                                                 : <span className="pilula">Não</span>}
                                         </td>
                                         <td>
@@ -132,8 +145,14 @@ function Usuarios() {
                                         </td>
                                         <td className="num">
                                             {!souEu && (
-                                                <button className="botao-texto" onClick={() => encerrarSessoes(u)} disabled={ocupado === u.id}>
-                                                    Encerrar sessões
+                                                <button
+                                                    className="botao-icone"
+                                                    onClick={() => encerrarSessoes(u)}
+                                                    disabled={ocupado === u.id}
+                                                    title="Encerrar sessões"
+                                                    aria-label={`Encerrar sessões de ${u.nome}`}
+                                                >
+                                                    <LogOut size={16} aria-hidden="true" />
                                                 </button>
                                             )}
                                         </td>
@@ -142,8 +161,8 @@ function Usuarios() {
                             })}
                         </tbody>
                     </table>
-                )}
-            </div>
+                </div>
+            )}
         </section>
     );
 }
@@ -224,14 +243,15 @@ function Cursos() {
     }
 
     return (
-        <section className="secao-admin">
+        <div className="grade-cursos">
             <form className="painel form-curso" onSubmit={criar}>
-                <label className="campo nome-curso">
+                <h2><Plus size={18} aria-hidden="true" /> Novo curso</h2>
+                <label className="campo">
                     Nome do curso
                     <input value={novo.nome} onChange={(e) => setNovo({ ...novo, nome: e.target.value })} required maxLength={120} />
                     {!editando && campos.nome && <span className="erro-campo">{campos.nome[0]}</span>}
                 </label>
-                <label className="campo sigla">
+                <label className="campo">
                     Sigla
                     <input value={novo.sigla} onChange={(e) => setNovo({ ...novo, sigla: e.target.value })} required maxLength={10} />
                     {!editando && campos.sigla && <span className="erro-campo">{campos.sigla[0]}</span>}
@@ -239,10 +259,15 @@ function Cursos() {
                 <button className="botao botao-principal">Criar curso</button>
             </form>
 
-            {aviso && <p className="sucesso" role="status">{aviso}</p>}
-            {erro && <p className="erro" role="alert">{erro}</p>}
+            <section className="painel secao-admin" aria-labelledby="titulo-cursos" aria-busy={carregando}>
+                <div className="painel-cabecalho">
+                    <h2 id="titulo-cursos">Cursos cadastrados</h2>
+                    {!carregando && <span className="total">{cursos.length}</span>}
+                </div>
 
-            <div className="painel" aria-busy={carregando}>
+                {aviso && <p className="sucesso" role="status">{aviso}</p>}
+                {erro && <p className="erro" role="alert">{erro}</p>}
+
                 {!carregando && cursos.length === 0 ? (
                     <p className="vazio">Nenhum curso cadastrado.</p>
                 ) : (
@@ -275,17 +300,34 @@ function Cursos() {
                             </li>
                         ) : (
                             <li key={c.id} className="linha-curso">
-                                <span><strong>{c.sigla}</strong> · {c.nome}</span>
-                                <span className="acoes-curso">
-                                    <button className="botao-texto" onClick={() => comecarEdicao(c)}>Editar</button>
-                                    <button className="botao-texto" onClick={() => excluir(c)}>Excluir</button>
+                                <span className="curso-info">
+                                    <span className="sigla-curso">{c.sigla}</span>
+                                    {c.nome}
+                                </span>
+                                <span className="acoes-linha">
+                                    <button
+                                        className="botao-icone"
+                                        onClick={() => comecarEdicao(c)}
+                                        title="Editar"
+                                        aria-label={`Editar ${c.nome}`}
+                                    >
+                                        <Pencil size={16} aria-hidden="true" />
+                                    </button>
+                                    <button
+                                        className="botao-icone perigo"
+                                        onClick={() => excluir(c)}
+                                        title="Excluir"
+                                        aria-label={`Excluir ${c.nome}`}
+                                    >
+                                        <Trash2 size={16} aria-hidden="true" />
+                                    </button>
                                 </span>
                             </li>
                         ))}
                     </ul>
                 )}
-            </div>
-        </section>
+            </section>
+        </div>
     );
 }
 
@@ -297,17 +339,18 @@ export default function Admin() {
         <>
             <div className="titulo">
                 <div>
+                    <p className="sobretitulo">Sistema</p>
                     <h1>Administração</h1>
                     <p>Usuários, perfis e cursos do sistema.</p>
                 </div>
             </div>
 
-            <div className="abas" role="tablist">
+            <div className="abas abas-admin" role="tablist">
                 <button role="tab" aria-selected={aba === "usuarios"} onClick={() => setParams({}, { replace: true })}>
-                    Usuários
+                    <Users size={16} aria-hidden="true" /> Usuários
                 </button>
                 <button role="tab" aria-selected={aba === "cursos"} onClick={() => setParams({ aba: "cursos" }, { replace: true })}>
-                    Cursos
+                    <GraduationCap size={16} aria-hidden="true" /> Cursos
                 </button>
             </div>
 

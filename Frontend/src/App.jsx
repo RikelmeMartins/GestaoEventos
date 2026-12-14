@@ -1,5 +1,5 @@
 import { Link, Route, Routes } from "react-router-dom";
-import Topo from "./components/Topo";
+import Layout from "./components/Layout";
 import Cadastro from "./pages/Cadastro";
 import EventoDetalhe from "./pages/EventoDetalhe";
 import Eventos from "./pages/Eventos";
@@ -31,8 +31,7 @@ function NaoEncontrada() {
 export default function App() {
   return (
     <>
-      <Topo />
-      <main className="canvas">
+      <Layout>
         <Routes>
           <Route path="/" element={<Eventos />} />
           <Route path="/eventos/:id" element={<EventoDetalhe />} />
@@ -53,7 +52,7 @@ export default function App() {
           <Route path="/validar/:codigo?" element={<Validar />} />
           <Route path="*" element={<NaoEncontrada />} />
         </Routes>
-      </main>
+      </Layout>
     </>
   );
 }
