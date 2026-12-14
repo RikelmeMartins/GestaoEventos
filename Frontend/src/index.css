@@ -152,7 +152,6 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .pagina-form > p { margin: 6px 0 24px; color: var(--muted); font-size: 15px; }
 .pagina-form .painel + .painel { margin-top: var(--gap); }
 .form { display: grid; gap: 16px; }
-.acoes-login { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .campo { display: grid; align-content: start; gap: 8px; font-weight: 500; }
 .campo input, .campo select, .campo textarea { height: 42px; padding: 0 12px; border: 1px solid var(--control); border-radius: var(--radius-control); background: var(--surface); font-weight: 400; }
 .campo input[type="file"] { height: auto; padding: 8px; }
@@ -251,14 +250,6 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .kpi-rotulo { color: var(--muted); font-size: 13px; }
 .kpi-valor { font-size: var(--fs-kpi); line-height: 32px; font-weight: 700; letter-spacing: -0.02em; }
 .kpi-valor small { margin-left: 4px; font-size: var(--fs-body); font-weight: 500; letter-spacing: 0; color: var(--muted); }
-
-/* números em faixa: usado no dashboard */
-.numeros { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-bottom: var(--gap); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
-.numeros div { padding: 18px 20px; }
-.numeros div + div { border-left: 1px solid var(--border); }
-.numeros dt { color: var(--muted); }
-.numeros dd { margin-top: 6px; font-size: var(--fs-kpi); line-height: 32px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
-.numeros dd small { margin-left: 4px; font-size: var(--fs-body); font-weight: 400; color: var(--muted); }
 
 /* ===== Folha de calendário e barra de ocupação ===== */
 .folha { flex: none; width: 64px; border-radius: 12px; overflow: hidden; text-align: center; background: var(--surface); border: 1px solid var(--accent-track); box-shadow: var(--shadow-card); }
@@ -424,10 +415,23 @@ a.linha-evento:hover .linha-seta { color: var(--accent); transform: translateX(2
 .freq-celula.atinge .mini-trilho span { background: #2f9e6a; }
 
 /* ===== Minha conta / 2FA ===== */
-.passos { display: grid; gap: 6px; padding-left: 20px; }
-.qr-code { width: fit-content; padding: 12px; background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-card); }
+.acoes-form { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+.cartao-perfil { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+.avatar-grande { width: 64px; height: 64px; font-size: 22px; }
+.perfil-info { flex: 1; min-width: 0; }
+.perfil-info h2 { font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -0.01em; }
+.perfil-info p { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--muted); overflow-wrap: anywhere; }
+.perfil-selos { display: flex; gap: 8px; }
+.secao-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.secao-topo h2 { margin-bottom: 0; }
+.linha-form { display: flex; align-items: flex-end; gap: 12px; }
+.linha-form .campo { flex: 1; }
+.config-2fa { display: flex; align-items: center; gap: 24px; }
+.passos { display: grid; gap: 10px; padding-left: 20px; }
+.qr-code { flex: none; width: fit-content; padding: 12px; background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-card); }
 .segredo { color: var(--muted); font-size: 13px; }
 .segredo code { color: var(--text); word-break: break-all; }
+.secao-form .campo-codigo { max-width: 240px; }
 .codigos-recuperacao { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; list-style: none; padding: 12px; background: var(--raised); border-radius: var(--radius-control); font-family: ui-monospace, Consolas, monospace; font-size: 15px; }
 
 /* ===== Minhas inscrições ===== */
@@ -480,34 +484,49 @@ a.linha-evento:hover .linha-seta { color: var(--accent); transform: translateX(2
 .com-icone svg { flex: none; margin-top: 1px; }
 
 /* ===== Dashboard ===== */
-.indicadores { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.kpis-seis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .grade-dashboard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin-bottom: var(--gap); align-items: start; }
 
-.colunas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; height: 200px; list-style: none; padding: 0; }
-.colunas li { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
-.colunas .trilho { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; border-bottom: 1px solid var(--border); }
-.colunas .coluna { width: 100%; max-width: 40px; min-height: 2px; background: var(--accent); border-radius: 6px 6px 0 0; }
-.colunas .valor { font-size: 13px; color: var(--text); }
+.colunas { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; height: 220px; list-style: none; padding: 0; }
+.colunas li { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.colunas .trilho { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; border-bottom: 1px solid var(--border); }
+.colunas .coluna { width: 100%; max-width: 36px; min-height: 2px; background: var(--accent-track); border-radius: 8px 8px 0 0; transition: background-color 120ms ease; }
+.colunas li:hover .coluna, .colunas .atual .coluna { background: var(--accent); }
+.colunas .valor { font-size: 13px; font-weight: 600; color: var(--text); }
 .colunas .rotulo { font-size: 12px; color: var(--muted); }
+.colunas .atual .rotulo { color: var(--accent-ink); font-weight: 600; }
 
-.barras { display: grid; gap: 10px; list-style: none; padding: 0; }
+.barras { display: grid; gap: 12px; list-style: none; padding: 0; }
 .barras li { display: grid; grid-template-columns: minmax(0, 170px) 1fr 40px; align-items: center; gap: 12px; }
 .barras .rotulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.barras .num { text-align: right; }
-.trilho-barra { height: 12px; border-radius: 999px; background: var(--raised); }
+.barras .num { text-align: right; font-weight: 600; }
+.trilho-barra { height: 10px; border-radius: 999px; background: var(--raised); }
 .barra { display: block; height: 100%; min-width: 2px; background: var(--accent); border-radius: 999px; }
+.tabela-dados .freq-celula { color: var(--text); }
 
 /* ===== Admin ===== */
+.abas-admin button { display: inline-flex; align-items: center; gap: 8px; }
 .secao-admin { display: grid; gap: 16px; margin-top: 20px; }
-.form-curso { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
-.form-curso .nome-curso { flex: 1 1 260px; }
-.form-curso .sigla { flex: 0 0 110px; }
+.barra-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.barra-filtros .campo-lupa { flex: 0 1 320px; }
+.campo-lupa .busca { width: 100%; padding-left: 36px; }
+.selo-voce { height: 20px; margin-left: 8px; padding: 0 8px; font-size: 11px; vertical-align: 1px; }
+.pilula svg { margin-right: 4px; }
+.botao-icone:disabled { opacity: 0.5; cursor: not-allowed; }
+.botao-icone.perigo:hover { border-color: #f5c6c6; background: var(--pill-negative-bg); color: var(--negative); }
+
+.grade-cursos { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--gap); margin-top: 20px; align-items: start; }
+.grade-cursos .secao-admin { margin-top: 0; }
+.form-curso { display: grid; gap: 16px; }
+.form-curso h2 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-section); line-height: 24px; font-weight: 600; }
+.form-curso h2 svg { color: var(--accent); }
 .lista-cursos { list-style: none; padding: 0; }
 .linha-curso { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
 .lista-cursos li:first-child .linha-curso, .lista-cursos li.linha-curso:first-child { border-top: 0; }
 .linha-curso .nome-curso { flex: 1 1 220px; min-width: 0; }
 .linha-curso .sigla { flex: 0 0 90px; width: 90px; }
-.acoes-curso { display: flex; gap: 16px; }
+.curso-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sigla-curso { flex: none; display: inline-grid; place-items: center; min-width: 52px; height: 28px; padding: 0 8px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-ink); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
 
 /* ===== Tablet ===== */
 @media (max-width: 1000px) {
