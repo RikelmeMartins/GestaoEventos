@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import api, { mensagemErro } from "../services/api";
 import { MESES, NOMES_SITUACAO, diasAte, periodo, rotulo, situacao } from "../utils/datas";
@@ -54,6 +54,16 @@ export default function Eventos() {
     const [tentativa, setTentativa] = useState(0);
     const [abaAtual, setAbaAtual] = useState("proximos");
     const [busca, setBusca] = useState(params.get("busca") ?? "");
+    const buscaNaUrl = params.get("busca") ?? "";
+    const ultimaBusca = useRef(buscaNaUrl);
+
+    useEffect(() => {
+        if (buscaNaUrl !== ultimaBusca.current) {
+            ultimaBusca.current = buscaNaUrl;
+            setBusca(buscaNaUrl);
+        }
+    }, [buscaNaUrl]);
+    
     const { usuario } = useAuth();
     const [cursos, setCursos] = useState([]);
 
