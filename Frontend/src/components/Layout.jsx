@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import BarraLateral from "./BarraLateral";
 import BarraTopo from "./BarraTopo";
 
+const ROTAS_ACESSO = ["/login", "/cadastro", "/esqueci-senha", "/redefinir-senha"];
+
 export default function Layout({ children }) {
     const [menuAberto, setMenuAberto] = useState(false);
+    const { pathname } = useLocation();
     const fechar = () => setMenuAberto(false);
 
     useEffect(() => {
@@ -14,6 +18,8 @@ export default function Layout({ children }) {
         window.addEventListener("keydown", tecla);
         return () => window.removeEventListener("keydown", tecla);
     }, [menuAberto]);
+
+    if (ROTAS_ACESSO.includes(pathname)) return children;
 
     return (
         <div className="app">

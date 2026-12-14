@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ArrowLeft, LogIn, ShieldCheck } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { mensagemErro } from "../services/api";
+import TelaAcesso from "../components/TelaAcesso";
+import CampoSenha from "../components/CampoSenha";
 
 export default function Login() {
     const { login, confirmarLogin } = useAuth();
@@ -58,16 +61,19 @@ export default function Login() {
 
     if (tokenTemporario) {
         return (
-            <div className="pagina-form">
-                <h1>Verificação em duas etapas</h1>
-                <p>Abra o app autenticador no celular e digite o código de 6 números da Pauta.</p>
-
-                <form className="painel form" onSubmit={enviarCodigo}>
+            <TelaAcesso
+                icone={ShieldCheck}
+                titulo="Verificação em duas etapas"
+                subtitulo="Abra o app autenticador no celular e digite o código de 6 números da Pauta."
+                rodape="Perdeu o celular? Digite um dos seus códigos de recuperação no lugar."
+            >
+                <form className="form" onSubmit={enviarCodigo}>
                     {erro && <p className="erro" role="alert">{erro}</p>}
 
                     <label className="campo">
                         Código
                         <input
+                            className="campo-codigo"
                             value={codigo}
                             onChange={(e) => setCodigo(e.target.value)}
                             required
@@ -78,25 +84,25 @@ export default function Login() {
                         />
                     </label>
 
-                    <div className="acoes-login">
-                        <button className="botao botao-principal botao-grande" disabled={enviando}>
-                            {enviando ? "Verificando…" : "Verificar"}
-                        </button>
-                        <button type="button" className="botao-texto" onClick={() => voltar()}>Voltar</button>
-                    </div>
+                    <button className="botao botao-principal botao-grande botao-largo" disabled={enviando}>
+                        {enviando ? "Verificando…" : "Verificar"}
+                    </button>
+                    <button type="button" className="botao-texto centro" onClick={() => voltar()}>
+                        <ArrowLeft size={16} aria-hidden="true" /> Voltar
+                    </button>
                 </form>
-
-                <p className="rodape-form">Perdeu o celular? Digite um dos seus códigos de recuperação no lugar.</p>
-            </div>
+            </TelaAcesso>
         );
     }
 
     return (
-        <div className="pagina-form">
-            <h1>Entrar</h1>
-            <p>Use o e-mail e a senha da sua conta.</p>
-
-            <form className="painel form" onSubmit={enviarSenha}>
+        <TelaAcesso
+            icone={LogIn}
+            titulo="Entrar"
+            subtitulo="Use o e-mail e a senha da sua conta."
+            rodape={<>Ainda não tem conta? <Link to="/cadastro">Criar conta</Link></>}
+        >
+            <form className="form" onSubmit={enviarSenha}>
                 {location.state?.mensagem && !erro && <p className="sucesso" role="status">{location.state.mensagem}</p>}
                 {erro && <p className="erro" role="alert">{erro}</p>}
 
@@ -105,20 +111,19 @@ export default function Login() {
                     <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
                 </label>
 
-                <label className="campo">
-                    Senha
-                    <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} required autoComplete="current-password" />
-                </label>
+                <CampoSenha
+                    rotulo="Senha"
+                    value={senha}
+                    onChange={(e) => setSenha(e.target.value)}
+                    required
+                    autoComplete="current-password"
+                    acao={<Link to="/esqueci-senha">Esqueci minha senha</Link>}
+                />
 
-                <div className="acoes-login">
-                    <button className="botao botao-principal botao-grande" disabled={enviando}>
-                        {enviando ? "Entrando…" : "Entrar"}
-                    </button>
-                    <Link to="/esqueci-senha" className="botao-texto">Esqueci minha senha</Link>
-                </div>
+                <button className="botao botao-principal botao-grande botao-largo" disabled={enviando}>
+                    {enviando ? "Entrando…" : "Entrar"}
+                </button>
             </form>
-
-            <p className="rodape-form">Ainda não tem conta? <Link to="/cadastro">Criar conta</Link></p>
-        </div>
+        </TelaAcesso>
     );
 }

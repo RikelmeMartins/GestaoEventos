@@ -164,6 +164,43 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .rodape-form a { color: var(--accent-ink); font-weight: 500; }
 .rodape-form a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
+/* ===== Telas de acesso (login, cadastro, senha) ===== */
+.acesso { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; }
+.acesso-marca { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 40px 48px; color: #fff; background: linear-gradient(150deg, #4b3fc6 0%, #5b4fd9 45%, #8c63f2 100%); }
+.acesso-marca::before { content: ""; position: absolute; right: -120px; top: -120px; width: 420px; height: 420px; border-radius: 50%; background: rgb(255 255 255 / 0.07); }
+.acesso-marca::after { content: ""; position: absolute; left: -80px; bottom: -140px; width: 320px; height: 320px; border-radius: 50%; background: rgb(255 255 255 / 0.05); }
+.acesso-marca > * { position: relative; z-index: 1; }
+.marca-clara { padding: 0; }
+.marca-clara .marca-icone { background: rgb(255 255 255 / 0.18); box-shadow: none; }
+.marca-clara small { color: rgb(255 255 255 / 0.75); }
+.acesso-chamada h2 { max-width: 440px; font-size: 34px; line-height: 42px; font-weight: 700; letter-spacing: -0.02em; }
+.acesso-chamada ul { display: grid; gap: 14px; margin-top: 28px; }
+.acesso-chamada li { display: flex; align-items: center; gap: 12px; color: rgb(255 255 255 / 0.9); }
+.acesso-chamada li span { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: rgb(255 255 255 / 0.16); }
+.acesso-creditos { color: rgb(255 255 255 / 0.7); font-size: 13px; }
+
+.acesso-conteudo { display: grid; place-items: center; padding: 40px 24px; background: var(--surface); }
+.acesso-caixa { width: 100%; max-width: 400px; }
+.voltar-inicio { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 32px; color: var(--muted); font-weight: 500; }
+.voltar-inicio:hover { color: var(--text); }
+.acesso-icone { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 20px; border-radius: 14px; background: var(--accent-soft); color: var(--accent-ink); }
+.acesso-caixa h1 { font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.02em; }
+.acesso-subtitulo { margin: 8px 0 28px; color: var(--muted); font-size: 15px; line-height: 22px; }
+.acesso-caixa h1 + .form { margin-top: 28px; }
+.acesso-caixa .rodape-form { margin-top: 24px; text-align: center; }
+
+.botao-largo { width: 100%; }
+.botao-texto.centro { justify-self: center; }
+.campo-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.campo-topo a { color: var(--accent-ink); font-size: 13px; font-weight: 500; }
+.campo-topo a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.campo-senha { position: relative; }
+.campo-senha input { width: 100%; padding-right: 44px; }
+.mostrar-senha { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.mostrar-senha:hover { background: var(--raised); color: var(--text); }
+.dica-campo { color: var(--muted); font-size: 13px; font-weight: 400; }
+.campo input.campo-codigo { height: 52px; text-align: center; font-size: 22px; letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
+
 /* ===== Pílulas e abas ===== */
 .pilula { flex: none; display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: var(--fs-small); font-weight: 600; white-space: nowrap; background: var(--pill-neutral-bg); color: var(--pill-neutral-ink); }
 .pilula.cancelado { background: var(--pill-negative-bg); color: var(--pill-negative-ink); }
@@ -425,6 +462,12 @@ a.linha-evento:hover .linha-seta { color: var(--accent); transform: translateX(2
   .lado-evento { position: static; order: -1; }
 
   .grade-dashboard { grid-template-columns: 1fr; }
+
+  .acesso { grid-template-columns: 1fr; min-height: 100vh; align-content: start; }
+  .acesso-marca { padding: 16px 20px; }
+  .acesso-marca::before, .acesso-marca::after, .acesso-chamada, .acesso-creditos { display: none; }
+  .acesso-conteudo { place-items: start center; padding: 32px 20px 48px; }
+  .voltar-inicio { margin-bottom: 24px; }
 }
 
 /* ===== Celular ===== */
@@ -479,4 +522,6 @@ a.linha-evento:hover .linha-seta { color: var(--accent); transform: translateX(2
   .cartao-inscricao { flex-wrap: wrap; }
   .acoes-inscricao { flex-basis: 100%; }
   .acoes-inscricao .botao { width: 100%; }
+
+  .acesso-caixa h1 { font-size: 24px; line-height: 30px; }
 }
