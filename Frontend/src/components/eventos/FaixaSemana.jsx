@@ -1,10 +1,11 @@
+import { useState } from "react";
 import { diaDaSemana } from "../../utils/datas";
 import { aconteceNoDia, paraInputData } from "../../utils/eventos";
 
 const SEMANA = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
 export default function FaixaSemana({ eventos, diaEscolhido, onEscolher }) {
-    const hoje = new Date();
+    const [hoje] = useState(() => new Date());
     const dias = Array.from(
         { length: 7 },
         (_, i) => new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + i)

@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import {
+    ArrowLeft, Ban, BadgeCheck, CalendarClock, CalendarDays, CalendarPlus, CheckCircle2, Clock,
+    Download, GraduationCap, Layers, MapPin, Pencil, Plus, Tag, Ticket, Trash2, UserRound, Users,
+} from "lucide-react";
 import FolhaCalendario from "../components/FolhaCalendario";
+import BarraOcupacao from "../components/eventos/BarraOcupacao";
 import { useAuth } from "../contexts/AuthContext";
 import { baixarCertificado } from "../services/certificados";
 import api, { mensagemErro, mensagemErroArquivo } from "../services/api";
@@ -21,68 +26,93 @@ function Numeros({ evento, s }) {
     } else if (s === "proximo") {
         ultimo = faltam === 1 ? { rotulo: "Começa", valor: "Amanhã" } : { rotulo: "Começa em", valor: faltam, unidade: "dias" };
     }
+    if (ultimo) ultimo = { ...ultimo, icone: CalendarClock, cor: "rosa" };
 
     const aberto = s === "proximo" || s === "acontecendo";
     const vagas = !aberto
         ? { rotulo: "Vagas", valor: evento.vagas, unidade: "lugares" }
         : evento.vagas_disponiveis === 0
-            ? { rotulo: "Vagas", valor: "Esgotado" } 
+            ? { rotulo: "Vagas", valor: "Esgotado" }
             : { rotulo: "Vagas restantes", valor: evento.vagas_disponiveis, unidade: `de ${evento.vagas}` };
 
     const itens = [
-        vagas,
-        { rotulo: "Atividades", valor: evento.atividades.length },
+        { ...vagas, icone: Ticket, cor: "amarelo" },
+        { rotulo: "Atividades", valor: evento.atividades.length, icone: Layers, cor: "" },
         dias > 1
-            ? { rotulo: "Duração", valor: dias, unidade: "dias" }
-            : { rotulo: "Duração", valor: horas, unidade: horas === 1 ? "hora" : "horas" },
+            ? { rotulo: "Duração", valor: dias, unidade: "dias", icone: Clock, cor: "verde" }
+            : { rotulo: "Duração", valor: horas, unidade: horas === 1 ? "hora" : "horas", icone: Clock, cor: "verde" },
         ultimo,
     ].filter(Boolean);
 
     return (
-        <dl className="numeros">
-            {itens.map((item) => (
-                <div key={item.rotulo}>
-                    <dt>{item.rotulo}</dt>
-                    <dd>{item.valor}{item.unidade && <small>{item.unidade}</small>}</dd>
-                </div>
+        <ul className="kpis kpis-linha" aria-label="Resumo do evento">
+            {itens.map(({ rotulo: nome, valor, unidade, icone: Icone, cor }) => (
+                <li key={nome} className="kpi">
+                    <span className={`kpi-icone ${cor}`}><Icone size={18} aria-hidden="true" /></span>
+                    <span className="kpi-rotulo">{nome}</span>
+                    <strong className="kpi-valor num">{valor}{unidade && <small>{unidade}</small>}</strong>
+                </li>
             ))}
-        </dl>
+        </ul>
     );
 }
 
 function Programacao({ atividades, linkNova, podeGerenciar, onExcluir }) {
     const dias = agruparPorDia(atividades);
     return (
-        <section className="painel programacao" aria-labelledby="titulo-programacao">
+        <section className="painel" aria-labelledby="titulo-programacao">
             <div className="painel-cabecalho">
-                <h2 id="titulo-programacao">Programação</h2>
-                {dias.length > 0 && (
-                    <span className="total">
-                        {atividades.length} {atividades.length === 1 ? "atividade" : "atividades"} em {dias.length} {dias.length === 1 ? "dia" : "dias"}
-                    </span>      
+                <div>
+                    <h2 id="titulo-programacao">Programação</h2>
+                    {dias.length > 0 && (
+                        <p className="total">
+                            {atividades.length} {atividades.length === 1 ? "atividade" : "atividades"} em {dias.length} {dias.length === 1 ? "dia" : "dias"}
+                        </p>
+                    )}
+                </div>
+                {linkNova && (
+                    <Link to={linkNova} className="botao">
+                        <Plus size={16} aria-hidden="true" /> Adicionar atividade
+                    </Link>
                 )}
-                {linkNova && <Link to={linkNova} className="botao">Adicionar atividade</Link>}
             </div>
+
             {dias.length === 0 ? (
                 <p className="vazio">A programação deste evento ainda não foi publicada.</p>
             ) : (
-                <div className="dias">
+                <div className="cronograma">
                     {dias.map(({ dia, atividades: doDia }) => (
-                        <div key={dia.toDateString()} className="dia">
-                            <h3>{diaDaSemana(dia)}</h3>
-                            <ol>
+                        <div key={dia.toDateString()}>
+                            <h3 className="cronograma-data">{diaDaSemana(dia)}</h3>
+                            <ol className="cronograma-lista">
                                 {doDia.map((a) => (
-                                    <li key={a.id} className="atividade">
-                                        <span className="horario">{hora(a.data_inicio)}–{hora(a.data_fim)}</span>
-                                        <h4>{a.titulo}</h4>
-                                        <p className="quem">{[a.palestrante, a.local].filter(Boolean).join(" · ")}</p>
-                                        <span className="pilula">{rotulo(a.tipo)}</span>
-                                        {podeGerenciar && (
-                                            <div className="gerenciar-atividade">
-                                                <Link to={`/painel/eventos/${a.evento_id}/atividades/${a.id}/editar`} className="botao-texto">Editar</Link>
-                                                <button className="botao-texto" onClick={() => onExcluir(a)}>Excluir</button>
+                                    <li key={a.id} className="cronograma-item">
+                                        <span className="cronograma-hora num">
+                                            {hora(a.data_inicio)}
+                                            <small>{hora(a.data_fim)}</small>
+                                        </span>
+                                        <div className="cronograma-cartao">
+                                            <div className="cronograma-topo">
+                                                <h4>{a.titulo}</h4>
+                                                <span className="pilula">{rotulo(a.tipo)}</span>
                                             </div>
-                                        )}
+                                            {(a.palestrante || a.local) && (
+                                                <p className="quem">
+                                                    {a.palestrante && <span><UserRound size={14} aria-hidden="true" /> {a.palestrante}</span>}
+                                                    {a.local && <span><MapPin size={14} aria-hidden="true" /> {a.local}</span>}
+                                                </p>
+                                            )}
+                                            {podeGerenciar && (
+                                                <div className="gerenciar-atividade">
+                                                    <Link to={`/painel/eventos/${a.evento_id}/atividades/${a.id}/editar`} className="botao-texto">
+                                                        <Pencil size={14} aria-hidden="true" /> Editar
+                                                    </Link>
+                                                    <button className="botao-texto perigo" onClick={() => onExcluir(a)}>
+                                                        <Trash2 size={14} aria-hidden="true" /> Excluir
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </div>
                                     </li>
                                 ))}
                             </ol>
@@ -191,7 +221,9 @@ export default function EventoDetalhe() {
 
     const trilha = (
         <nav className="trilha" aria-label="Você está em">
-            <Link to="/">Eventos</Link> <span aria-hidden="true">/</span> <span>{evento?.titulo ?? "…"}</span>
+            <Link to="/"><ArrowLeft size={16} aria-hidden="true" /> Eventos</Link>
+            <span aria-hidden="true">/</span>
+            <span>{evento?.titulo ?? "…"}</span>
         </nav>
     );
 
@@ -212,10 +244,9 @@ export default function EventoDetalhe() {
         return (
             <div aria-busy="true">
                 {trilha}
-                <span className="esqueleto" style={{ width: 420, height: 34, marginBottom: 12 }} />
-                <span className="esqueleto" style={{ width: 300, marginBottom: 24 }} />
-                <span className="esqueleto" style={{ height: 82, marginBottom: 24 }} />
-                <span className="esqueleto" style={{ height: 320 }} />
+                <span className="esqueleto" style={{ height: 220, borderRadius: 16, marginBottom: 24 }} />
+                <span className="esqueleto" style={{ height: 110, borderRadius: 16, marginBottom: 24 }} />
+                <span className="esqueleto" style={{ height: 320, borderRadius: 16 }} />
             </div>
         );
     }
@@ -223,82 +254,135 @@ export default function EventoDetalhe() {
     const s = situacao(evento);
     const podeSalvar = s === "proximo" || s === "acontecendo";
     const podeGerenciar = s !== "cancelado" && (ehAdmin || evento.organizador?.id === usuario?.id);
-
-    const botaoAgenda = (
-        <button className="botao botao-grande" onClick={() => baixarIcs(evento)}>Salvar na agenda</button>
-    );
-
     const esgotado = evento.vagas_disponiveis === 0 && !inscrito;
-    const botaoInscricao = (
-        <button className="botao botao-principal botao-grande" onClick={alternarInscricao} disabled={enviando || esgotado}>
-            {enviando ? "Aguarde…" : esgotado ? "Vagas esgotadas" : inscrito ? "Cancelar inscrição" : "Inscrever-se"}
-        </button>
-    );
 
     return (
         <>
             {trilha}
 
-            <header className="cabecalho-evento">
-                <FolhaCalendario data={evento.data_inicial} situacao={s} />
-                <div className="info">
-                    <h1>
-                        {evento.titulo}
-                        {s !== "proximo" && <span className={`pilula ${s}`}>{NOMES_SITUACAO[s]}</span>}
-                    </h1>
-                    <p className="meta">{periodo(evento.data_inicial, evento.data_fim)} · {evento.local}</p>
+            <header className={`capa-evento ${s}`}>
+                <div className="capa-faixa" aria-hidden="true" />
+                <div className="capa-conteudo">
+                    <FolhaCalendario data={evento.data_inicial} situacao={s} />
+                    <div className="info">
+                        <div className="capa-selos">
+                            {s !== "proximo" && <span className={`pilula ${s}`}>{NOMES_SITUACAO[s]}</span>}
+                            <span className="pilula"><Tag size={12} aria-hidden="true" /> {rotulo(evento.categoria)}</span>
+                            <span className="pilula"><GraduationCap size={12} aria-hidden="true" /> {evento.curso?.sigla ?? "Todos os cursos"}</span>
+                        </div>
+                        <h1>{evento.titulo}</h1>
+                        <ul className="capa-meta">
+                            <li><CalendarDays size={16} aria-hidden="true" /> {periodo(evento.data_inicial, evento.data_fim)}</li>
+                            <li><MapPin size={16} aria-hidden="true" /> {evento.local}</li>
+                            <li><Users size={16} aria-hidden="true" /> {evento.organizador?.nome ?? "—"}</li>
+                        </ul>
+                    </div>
                 </div>
-                {podeSalvar && <div className="acoes">{botaoInscricao} {botaoAgenda}</div>}
             </header>
 
-            {podeSalvar && <div className="acoes-celular">{botaoInscricao}{botaoAgenda}</div>}
-            {avisoInscricao && <p className="sucesso" role="status">{avisoInscricao}</p>}
-            {erroInscricao && <p className="erro" role="alert">{erroInscricao}</p>}
-            {minhaInscricao && s === "encerrado" && (
-                <div className="acoes-certificado">
-                    <button className="botao botao-principal" onClick={certificado} disabled={enviando}>
-                        {enviando ? "Gerando…" : "Baixar certificado"}
-                    </button>
-                </div>
-            )}
-            {inscrito && podeSalvar && <p className="meta">Você está inscrito neste evento.</p>}
-
             {s === "cancelado" && (
-                <p className="aviso-cancelado">Este evento foi cancelado. {evento.descricao}</p>
+                <p className="aviso-cancelado" role="status">
+                    <Ban size={18} aria-hidden="true" />
+                    <span>Este evento foi cancelado. {evento.descricao}</span>
+                </p>
             )}
 
             <Numeros evento={evento} s={s} />
 
             <div className="grade-detalhe">
-                <Programacao
-                    atividades={evento.atividades}
-                    linkNova={podeGerenciar ? `/painel/eventos/${evento.id}/atividades/nova` : null}
-                    podeGerenciar={podeGerenciar}
-                    onExcluir={excluirAtividade}
-                />
-
-                <section className="painel sobre" aria-labelledby="titulo-sobre">
-                    <div className="painel-cabecalho">
-                        <h2 id="titulo-sobre">Sobre o evento</h2>
-                    </div>
+                <div className="coluna-principal">
                     {s !== "cancelado" && (
-                        <p className="descricao">{evento.descricao || "O organizador ainda não escreveu uma descrição."}</p>
+                        <section className="painel" aria-labelledby="titulo-sobre">
+                            <div className="painel-cabecalho">
+                                <h2 id="titulo-sobre">Sobre o evento</h2>
+                            </div>
+                            <p className="descricao">{evento.descricao || "O organizador ainda não escreveu uma descrição."}</p>
+                        </section>
                     )}
-                    <dl className="ficha">
-                        <div><dt>Responsável</dt><dd>{evento.organizador?.nome ?? "—"}</dd></div>
-                        <div><dt>Local</dt><dd>{evento.local}</dd></div>
-                        <div><dt>Categoria</dt><dd>{rotulo(evento.categoria)}</dd></div>
-                        <div><dt>Curso</dt><dd>{evento.curso?.nome ?? "Aberto a todos os cursos"}</dd></div>
-                        <div><dt>Publicado em</dt><dd>{evento.criado_em ? dataCurta(evento.criado_em) : "—"}</dd></div>
-                    </dl>
+
+                    <Programacao
+                        atividades={evento.atividades}
+                        linkNova={podeGerenciar ? `/painel/eventos/${evento.id}/atividades/nova` : null}
+                        podeGerenciar={podeGerenciar}
+                        onExcluir={excluirAtividade}
+                    />
+                </div>
+
+                <aside className="lado-evento">
+                    {podeSalvar && (
+                        <section className="painel" aria-labelledby="titulo-inscricao">
+                            <h2 id="titulo-inscricao">Inscrição</h2>
+                            <BarraOcupacao evento={evento} />
+
+                            {inscrito && (
+                                <p className="status-inscrito">
+                                    <CheckCircle2 size={16} aria-hidden="true" /> Você está inscrito neste evento.
+                                </p>
+                            )}
+
+                            <div className="inscricao-acoes">
+                                <button
+                                    className={`botao botao-grande${inscrito ? "" : " botao-principal"}`}
+                                    onClick={alternarInscricao}
+                                    disabled={enviando || esgotado}
+                                >
+                                    {enviando ? "Aguarde…" : esgotado ? "Vagas esgotadas" : inscrito ? "Cancelar inscrição" : "Inscrever-se"}
+                                </button>
+                                <button className="botao botao-grande" onClick={() => baixarIcs(evento)}>
+                                    <CalendarPlus size={16} aria-hidden="true" /> Salvar na agenda
+                                </button>
+                            </div>
+
+                            {avisoInscricao && <p className="sucesso" role="status">{avisoInscricao}</p>}
+                            {erroInscricao && <p className="erro" role="alert">{erroInscricao}</p>}
+                        </section>
+                    )}
+
+                    {minhaInscricao && s === "encerrado" && (
+                        <section className="painel" aria-labelledby="titulo-certificado">
+                            <h2 id="titulo-certificado">Certificado</h2>
+                            <p className="texto-apoio">
+                                O evento terminou. Se você atingiu a frequência mínima, o certificado já está disponível.
+                            </p>
+                            <button className="botao botao-principal botao-grande" onClick={certificado} disabled={enviando}>
+                                <Download size={16} aria-hidden="true" /> {enviando ? "Gerando…" : "Baixar certificado"}
+                            </button>
+                            {erroInscricao && <p className="erro" role="alert">{erroInscricao}</p>}
+                        </section>
+                    )}
+
+                    <section className="painel" aria-labelledby="titulo-detalhes">
+                        <h2 id="titulo-detalhes">Detalhes</h2>
+                        <dl className="ficha">
+                            <div><dt><UserRound size={15} aria-hidden="true" /> Responsável</dt><dd>{evento.organizador?.nome ?? "—"}</dd></div>
+                            <div><dt><MapPin size={15} aria-hidden="true" /> Local</dt><dd>{evento.local}</dd></div>
+                            <div><dt><Tag size={15} aria-hidden="true" /> Categoria</dt><dd>{rotulo(evento.categoria)}</dd></div>
+                            <div><dt><GraduationCap size={15} aria-hidden="true" /> Curso</dt><dd>{evento.curso?.nome ?? "Aberto a todos"}</dd></div>
+                            <div>
+                                <dt><BadgeCheck size={15} aria-hidden="true" /> Certificado</dt>
+                                <dd>{evento.frequencia_minima > 0 ? `${evento.frequencia_minima}% de presença` : "Qualquer presença"}</dd>
+                            </div>
+                            <div><dt><CalendarDays size={15} aria-hidden="true" /> Publicado em</dt><dd>{evento.criado_em ? dataCurta(evento.criado_em) : "—"}</dd></div>
+                        </dl>
+                    </section>
+
                     {podeGerenciar && (
-                        <div className="gerenciar">
-                            <Link to={`/painel/eventos/${evento.id}/inscritos`} className="botao">Ver inscritos</Link>
-                            <Link to={`/painel/eventos/${evento.id}/editar`} className="botao">Editar evento</Link>
-                            <button className="botao" onClick={cancelarEvento}>Cancelar evento</button>
-                        </div>
+                        <section className="painel" aria-labelledby="titulo-gerenciar">
+                            <h2 id="titulo-gerenciar">Gerenciar</h2>
+                            <div className="gerenciar">
+                                <Link to={`/painel/eventos/${evento.id}/inscritos`} className="botao">
+                                    <Users size={16} aria-hidden="true" /> Inscritos e presença
+                                </Link>
+                                <Link to={`/painel/eventos/${evento.id}/editar`} className="botao">
+                                    <Pencil size={16} aria-hidden="true" /> Editar evento
+                                </Link>
+                                <button className="botao botao-perigo" onClick={cancelarEvento}>
+                                    <Ban size={16} aria-hidden="true" /> Cancelar evento
+                                </button>
+                            </div>
+                        </section>
                     )}
-                </section>
+                </aside>
             </div>
         </>
     );

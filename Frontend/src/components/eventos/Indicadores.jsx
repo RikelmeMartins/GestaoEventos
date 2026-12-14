@@ -1,9 +1,10 @@
+import { useState } from "react";
 import { CalendarRange, Radio, Ticket, TrendingUp } from "lucide-react";
 import { semestreAtual, situacao } from "../../utils/datas";
 import { ocupacao } from "../../utils/eventos";
 
 export default function Indicadores({ eventos }) {
-    const agora = new Date();
+    const [agora] = useState(() => new Date());
     const semestre = semestreAtual(agora);
     const validos = eventos.filter((e) => e.status !== "cancelado");
 
