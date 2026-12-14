@@ -402,15 +402,54 @@ a.linha-evento:hover .linha-seta { color: var(--accent); transform: translateX(2
 .segredo code { color: var(--text); word-break: break-all; }
 .codigos-recuperacao { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; list-style: none; padding: 12px; background: var(--raised); border-radius: var(--radius-control); font-family: ui-monospace, Consolas, monospace; font-size: 15px; }
 
-/* ===== Certificados e inscrições ===== */
-.resultado-validacao { margin-top: 16px; }
-.resultado-validacao .ficha { margin-top: 12px; }
-.conferir-arquivo { display: grid; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+/* ===== Minhas inscrições ===== */
+.lista-inscricoes { display: grid; gap: 10px; margin-top: 20px; }
+.cartao-inscricao { display: grid; grid-template-columns: auto minmax(0, 1fr) 200px auto; align-items: center; gap: 20px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.cartao-inscricao .folha { width: 56px; box-shadow: none; }
+.link-evento:hover { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+.motivo, .codigo-certificado { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--muted); font-size: 13px; }
+.codigo-certificado a { color: var(--accent-ink); font-family: ui-monospace, Consolas, monospace; font-weight: 600; }
+.codigo-certificado a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.acoes-inscricao { display: flex; justify-content: flex-end; }
 
-.lista-inscricoes { display: grid; gap: 12px; margin-top: 20px; list-style: none; padding: 0; }
-.cartao-inscricao { display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
-.cartao-inscricao .info { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.acoes-inscricao { flex: none; }
+.frequencia { display: grid; gap: 6px; }
+.frequencia-trilho { position: relative; }
+.frequencia.atingiu .frequencia-trilho span { background: #2f9e6a; }
+.marca-minimo { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--text); opacity: 0.45; }
+
+/* ===== Validar certificado ===== */
+.pagina-estreita { max-width: 720px; margin: 0 auto; }
+.busca-codigo { display: grid; gap: 8px; }
+.busca-codigo label { font-weight: 500; }
+.busca-codigo-linha { display: flex; gap: 10px; }
+.campo-icone { position: relative; flex: 1; min-width: 0; }
+.campo-icone svg { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.campo-icone input { width: 100%; height: 42px; padding: 0 12px 0 40px; border: 1px solid var(--control); border-radius: var(--radius-control); background: var(--surface); font-family: ui-monospace, Consolas, monospace; letter-spacing: 0.08em; text-transform: uppercase; }
+.campo-icone input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.resultado-validacao { margin-top: var(--gap); }
+.selo-validacao { display: flex; align-items: center; gap: 14px; margin: -24px -24px 20px; padding: 18px 24px; border-bottom: 1px solid var(--border); border-radius: var(--radius-card) var(--radius-card) 0 0; }
+.selo-validacao svg { flex: none; }
+.selo-validacao strong { display: block; font-size: 17px; }
+.selo-validacao span { display: block; margin-top: 2px; font-size: 13px; }
+.selo-validacao.valido { background: var(--pill-positive-bg); color: var(--pill-positive-ink); }
+.selo-validacao.invalido { margin: var(--gap) 0 0; border: 1px solid #f5c6c6; border-radius: var(--radius-card); background: var(--pill-negative-bg); color: var(--pill-negative-ink); }
+
+.ficha-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+.ficha-grade div, .ficha-grade div:first-child { display: grid; gap: 2px; padding: 0; border: 0; }
+.ficha-grade dd { text-align: left; }
+.ficha-grade .largo { grid-column: 1 / -1; }
+.ficha-grade .codigo { font-family: ui-monospace, Consolas, monospace; letter-spacing: 0.06em; }
+
+.conferir-arquivo { display: grid; gap: 12px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+.conferir-arquivo h2 { font-size: 15px; font-weight: 600; }
+.conferir-arquivo h2 .total { font-weight: 400; }
+.soltar-arquivo { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px 16px; border: 2px dashed var(--control); border-radius: 12px; background: var(--ground); color: var(--muted); text-align: center; cursor: pointer; transition: border-color 120ms ease, background-color 120ms ease; }
+.soltar-arquivo:hover, .soltar-arquivo:focus-within { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
+.soltar-arquivo strong { color: var(--text); overflow-wrap: anywhere; }
+.soltar-arquivo small { font-size: 12px; }
+.com-icone { display: flex; align-items: flex-start; justify-content: flex-start; gap: 8px; }
+.com-icone svg { flex: none; margin-top: 1px; }
 
 /* ===== Dashboard ===== */
 .indicadores { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
@@ -519,9 +558,14 @@ a.linha-evento:hover .linha-seta { color: var(--accent); transform: translateX(2
   .tabela-inscritos td.col-data { order: 3; }
   .tabela-inscritos input[type="checkbox"] { width: 24px; height: 24px; }
 
-  .cartao-inscricao { flex-wrap: wrap; }
-  .acoes-inscricao { flex-basis: 100%; }
-  .acoes-inscricao .botao { width: 100%; }
-
   .acesso-caixa h1 { font-size: 24px; line-height: 30px; }
+
+  .cartao-inscricao { grid-template-columns: auto minmax(0, 1fr); gap: 12px 14px; padding: 12px; }
+  .cartao-inscricao .folha { width: 48px; }
+  .inscricao-frequencia, .acoes-inscricao { grid-column: 1 / -1; }
+  .inscricao-frequencia:empty, .acoes-inscricao:empty { display: none; }
+  .acoes-inscricao .botao { width: 100%; }
+  .busca-codigo-linha { flex-direction: column; }
+  .selo-validacao.valido { margin: -18px -18px 16px; padding: 16px 18px; }
+  .ficha-grade { grid-template-columns: 1fr; }
 }
