@@ -64,7 +64,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
 .lateral { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 24px; padding: 20px 16px; background: var(--surface); border-right: 1px solid var(--border); overflow-y: auto; }
 .marca { display: flex; align-items: center; gap: 12px; padding: 4px 8px; }
-.marca-icone { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--accent); color: #fff; box-shadow: var(--shadow-accent); }
+.marca-icone { flex: none; display: block; border-radius: 10px; box-shadow: var(--shadow-accent); }
 .marca strong { display: block; font-size: 17px; letter-spacing: -0.01em; }
 .marca small { display: block; color: var(--muted); font-size: 12px; }
 
@@ -171,7 +171,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .acesso-marca::after { content: ""; position: absolute; left: -80px; bottom: -140px; width: 320px; height: 320px; border-radius: 50%; background: rgb(255 255 255 / 0.05); }
 .acesso-marca > * { position: relative; z-index: 1; }
 .marca-clara { padding: 0; }
-.marca-clara .marca-icone { background: rgb(255 255 255 / 0.18); box-shadow: none; }
+.marca-clara .marca-icone { box-shadow: 0 6px 16px rgb(22 23 43 / 0.18); }
 .marca-clara small { color: rgb(255 255 255 / 0.75); }
 .acesso-chamada h2 { max-width: 440px; font-size: 34px; line-height: 42px; font-weight: 700; letter-spacing: -0.02em; }
 .acesso-chamada ul { display: grid; gap: 14px; margin-top: 28px; }

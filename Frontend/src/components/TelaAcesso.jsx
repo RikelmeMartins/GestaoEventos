@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, BadgeCheck, CalendarDays, ShieldCheck, Ticket } from "lucide-react";
+import Logo from "./Logo";
+import { ArrowLeft, BadgeCheck, ShieldCheck, Ticket } from "lucide-react";
 
 const VANTAGENS = [
     { icone: Ticket, texto: "Inscreva-se em eventos e acompanhe as vagas" },
@@ -12,7 +13,7 @@ export default function TelaAcesso({ icone: Icone, titulo, subtitulo, rodape, ch
         <div className="acesso">
             <aside className="acesso-marca">
                 <Link to="/" className="marca marca-clara">
-                    <span className="marca-icone"><CalendarDays size={20} aria-hidden="true" /></span>
+                    <Logo className="marca-icone" clara />
                     <span>
                         <strong>Pauta</strong>
                         <small>Eventos acadêmicos</small>

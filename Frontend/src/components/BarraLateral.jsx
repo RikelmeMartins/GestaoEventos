@@ -1,8 +1,9 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
-    BadgeCheck, CalendarDays, CalendarRange, FolderKanban,
+    BadgeCheck, CalendarRange, FolderKanban,
     LayoutGrid, LogOut, Settings, Sparkles, Ticket, Users,
 } from "lucide-react";
+import Logo from "./Logo";
 import { useAuth } from "../contexts/AuthContext";
 import { semestreAtual } from "../utils/datas";
 import { iniciais, NOMES_PERFIL } from "../utils/texto";
@@ -32,7 +33,7 @@ export default function BarraLateral({ aberta, onNavegar }) {
     return (
         <aside className={`lateral${aberta ? " aberta" : ""}`}>
             <Link to="/" className="marca" onClick={onNavegar}>
-                <span className="marca-icone"><CalendarDays size={20} aria-hidden="true" /></span>
+                <Logo className="marca-icone" />
                 <span>
                     <strong>Pauta</strong>
                     <small>Eventos acadêmicos</small>
