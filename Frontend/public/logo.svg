@@ -1,11 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64">
-    <g transform="translate(0 8) scale(1.5)">
-        <rect x="2" y="5" width="28" height="25" rx="6" fill="#b8336a"/>
-        <rect x="9" y="2" width="3.5" height="7" rx="1.75" fill="#6b1d3e"/>
-        <rect x="19.5" y="2" width="3.5" height="7" rx="1.75" fill="#6b1d3e"/>
-        <rect x="8" y="14" width="16" height="3" rx="1.5" fill="#fff"/>
-        <rect x="8" y="20.5" width="10" height="3" rx="1.5" fill="#fff"/>
+    <g transform="translate(4 8) scale(1.5)">
+        <rect width="32" height="32" rx="8" fill="#5b4fd9"/>
+        <path d="M10.5 24.5V8.5h5.5a5.5 5.5 0 0 1 0 11h-5.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="16" cy="14" r="1.7" fill="#ffc94d"/>
     </g>
-    <text x="60" y="38" font-family="DM Sans, system-ui, sans-serif" font-size="30" font-weight="700" letter-spacing="-0.6" fill="#111827">Pauta</text>
-    <text x="61" y="56" font-family="DM Sans, system-ui, sans-serif" font-size="12" fill="#5f6672">Eventos acadêmicos</text>
+    <text x="64" y="36" font-family="DM Sans, system-ui, sans-serif" font-size="30" font-weight="700" letter-spacing="-0.6" fill="#16172b">Pauta</text>
+    <text x="65" y="54" font-family="DM Sans, system-ui, sans-serif" font-size="12" fill="#6b6f85">Eventos acadêmicos</text>
 </svg>

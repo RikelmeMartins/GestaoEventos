@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { KeyRound, MailCheck } from "lucide-react";
 import api, { mensagemErro } from "../services/api";
+import TelaAcesso from "../components/TelaAcesso";
 
 export default function EsqueciSenha() {
     const [email, setEmail] = useState("");
@@ -18,36 +20,42 @@ export default function EsqueciSenha() {
         } catch (error) {
             setErro(mensagemErro(error));
         } finally {
-            setEnviando(false)
+            setEnviando(false);
         }
     }
 
-    return (
-        <div className="pagina-form">
-            <h1>Esqueci minha senha</h1>
-            <p>Informe o e-mail da sua conta. Vamos enviar um link para você criar uma nova senha.</p>
+    const rodape = <>Lembrou a senha? <Link to="/login">Entrar</Link></>;
 
-            {mensagem ? (
-                <div className="painel form">
+    if (mensagem) {
+        return (
+            <TelaAcesso icone={MailCheck} titulo="Confira seu e-mail" rodape={rodape}>
+                <div className="form">
                     <p className="sucesso" role="status">{mensagem}</p>
-                    <p>O link vale por 30 minutos. Confira também a caixa de spam.</p>
+                    <p className="texto-apoio">O link vale por 15 minutos. Confira também a caixa de spam.</p>
                 </div>
-            ) : (
-                <form className="painel form" onSubmit={enviar}>
-                    {erro && <p className="erro" role="alert">{erro}</p>}
+            </TelaAcesso>
+        );
+    }
 
-                    <label className="campo">
-                        E-mail
-                        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
-                    </label>
+    return (
+        <TelaAcesso
+            icone={KeyRound}
+            titulo="Esqueci minha senha"
+            subtitulo="Informe o e-mail da sua conta. Vamos enviar um link para você criar uma nova senha."
+            rodape={rodape}
+        >
+            <form className="form" onSubmit={enviar}>
+                {erro && <p className="erro" role="alert">{erro}</p>}
 
-                    <button className="botao botao-principal botao-grande" disabled={enviando}>
-                        {enviando ? "Enviando…" : "Enviar link"}
-                    </button>
-                </form>
-            )}
+                <label className="campo">
+                    E-mail
+                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
+                </label>
 
-            <p className="rodape-form">Lembrou a senha? <Link to="/login">Entrar</Link></p>
-        </div>
+                <button className="botao botao-principal botao-grande botao-largo" disabled={enviando}>
+                    {enviando ? "Enviando…" : "Enviar link"}
+                </button>
+            </form>
+        </TelaAcesso>
     );
 }

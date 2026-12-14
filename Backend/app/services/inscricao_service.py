@@ -1,11 +1,12 @@
 from datetime import datetime
-from flask import abort
+from flask import abort, current_app
 from sqlalchemy import func
 from sqlalchemy.orm import selectinload
 from app.extensions import db
 from app.models.evento import Evento
 from app.models.inscricao import Inscricao
 from app.auth import usuario_atual
+from app.services.email_service import enviar_email
 
 def contar_ativas(evento_id):
     return db.session.scalar(
@@ -28,6 +29,57 @@ def buscar_inscricao(usuario_id, evento_id):
 
 def evento_encerrado(evento):
     return evento.data_fim < datetime.now()
+
+def formatar_data(data):
+    return data.strftime("%d/%m/%Y às %H:%M")
+
+def montar_programacao(evento):
+    if not evento.atividades:
+        return ["  A programação ainda será divulgada."]
+
+    linhas = []
+    for a in evento.atividades:
+        linha = f"  - {a.data_inicio:%d/%m %H:%M}–{a.data_fim:%H:%M}  {a.titulo}"
+        if a.palestrante:
+            linha += f" ({a.palestrante})"
+        linhas.append(linha)
+    return linhas
+
+def enviar_confirmacao(inscricao):
+    evento = inscricao.evento
+    usuario = inscricao.usuario
+    config = current_app.config
+    link = f"{config['FRONTEND_URL']}/eventos/{evento.id}"
+
+    linhas = [
+        f"Olá, {usuario.nome}!",
+        "",
+        f'Sua inscrição no evento "{evento.titulo}" está confirmada.',
+        "",
+        f"Início: {formatar_data(evento.data_inicial)}",
+        f"Término: {formatar_data(evento.data_fim)}",
+        f"Local: {evento.local}",
+        "",
+        "Programação:",
+        *montar_programacao(evento),
+        "",
+    ]
+
+    if evento.frequencia_minima:
+        linhas += [
+            f"Para receber o certificado, é preciso ter pelo menos "
+            f"{evento.frequencia_minima}% de presença.",
+            "",
+        ]
+
+    linhas += [
+        f"Detalhes do evento e o botão Salvar na agenda: {link}",
+        "Se não puder comparecer, cancele a inscrição pelo site para liberar a vaga.",
+        "",
+        f"Equipe {config['INSTITUICAO_NOME']}",
+    ]
+
+    enviar_email(usuario.email, f"Inscrição confirmada: {evento.titulo}", "\n".join(linhas))
 
 def inscrever(evento_id):
     evento = db.session.scalar(
@@ -56,6 +108,7 @@ def inscrever(evento_id):
         db.session.add(inscricao)
 
     db.session.commit()
+    enviar_confirmacao(inscricao)
     return inscricao
 
 def cancelar_inscricao(evento_id):

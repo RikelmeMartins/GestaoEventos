@@ -1,9 +1,13 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Plus } from "lucide-react";
 import api, { mensagemErro } from "../services/api";
-import { MESES, NOMES_SITUACAO, diasAte, periodo, rotulo, situacao } from "../utils/datas";
-import FaixaSemestre from "../components/FaixaSemestre";
+import { rotulo, semestreAtual, situacao } from "../utils/datas";
 import { useAuth } from "../contexts/AuthContext";
+import CartaoDestaque from "../components/eventos/CartaoDestaque";
+import Indicadores from "../components/eventos/Indicadores";
+import FaixaSemana from "../components/eventos/FaixaSemana";
+import LinhaEvento from "../components/eventos/LinhaEvento";
 
 const ABAS = [
     { id: "proximos", nome: "Próximos", inclui: (s) => s === "proximo" || s === "acontecendo", vazio: "Nenhum evento marcado para os próximos dias." },
@@ -14,51 +18,47 @@ const ABAS = [
 
 const FILTROS = ["busca", "categoria", "curso", "de", "ate", "vagas"];
 
-function quandoComeca(iso) {
-    const dias = diasAte(iso);
-    const d = new Date(iso);
-    if (dias === 0) return "hoje";
-    if (dias === 1) return "amanhã";
-    return `em ${dias} dias (${d.getDate()} ${MESES[d.getMonth()]})`;
-}
-
-function Destaque({ eventos }) {
-    const atual = eventos.find((e) => situacao(e) === "acontecendo");
-    if (atual) return <p>Acontecendo agora: <strong>{atual.titulo}</strong>, em {atual.local}.</p>;
-
-    const proximo = eventos.find((e) => situacao(e) === "proximo");
-    if (proximo) return <p>Próximo: <strong>{proximo.titulo}</strong>, {quandoComeca(proximo.data_inicial)}.</p>;
-
-    return <p>Nenhum evento marcado para os próximos meses.</p>;
+function VisaoCarregando() {
+    return (
+        <div className="visao-geral" aria-busy="true">
+            <span className="esqueleto" style={{ height: 260, borderRadius: 16 }} />
+            <span className="esqueleto" style={{ height: 260, borderRadius: 16 }} />
+        </div>
+    );
 }
 
 function LinhasCarregando() {
     return [1, 2, 3, 4].map((n) => (
-        <tr key={n} aria-hidden="true">
-            <td className="col-evento"><span className="esqueleto" style={{ width: 260 }} /></td>
-            <td className="col-quando"><span className="esqueleto" style={{ width: 120 }} /></td>
-            <td className="col-local"><span className="esqueleto" style={{ width: 110 }} /></td>
-            <td className="col-atividades num"><span className="esqueleto" style={{ width: 24, marginLeft: "auto" }} /></td>
-            <td className="col-vagas num"><span className="esqueleto" style={{ width: 32, marginLeft: "auto" }} /></td>
-        </tr>
+        <li key={n} aria-hidden="true" className="linha-evento">
+            <span className="esqueleto" style={{ width: 56, height: 60, borderRadius: 12 }} />
+            <div>
+                <span className="esqueleto" style={{ width: "60%", height: 16 }} />
+                <span className="esqueleto" style={{ width: "40%", marginTop: 10 }} />
+            </div>
+            <span className="esqueleto linha-ocupacao" style={{ height: 8 }} />
+        </li>
     ));
 }
 
 export default function Eventos() {
-    const navigate = useNavigate();
+    const { usuario, ehOrganizador } = useAuth();
     const [params, setParams] = useSearchParams();
     const [eventos, setEventos] = useState([]);
+    const [todos, setTodos] = useState(null);
     const [categorias, setCategorias] = useState([]);
+    const [cursos, setCursos] = useState([]);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState("");
     const [tentativa, setTentativa] = useState(0);
     const [abaAtual, setAbaAtual] = useState("proximos");
     const [busca, setBusca] = useState(params.get("busca") ?? "");
-    const { usuario } = useAuth();
-    const [cursos, setCursos] = useState([]);
 
+    const buscaNaUrl = params.get("busca") ?? "";
+    const ultimaBusca = useRef(buscaNaUrl);
     const consulta = params.toString();
     const temFiltro = FILTROS.some((nome) => params.get(nome));
+    const semestre = semestreAtual();
+    const diaEscolhido = params.get("de") && params.get("de") === params.get("ate") ? params.get("de") : null;
 
     function mudarFiltro(nome, valor) {
         setParams((atuais) => {
@@ -69,27 +69,57 @@ export default function Eventos() {
         }, { replace: true });
     }
 
+    function escolherDia(dia) {
+        setParams((atuais) => {
+            const novos = new URLSearchParams(atuais);
+            if (dia) {
+                novos.set("de", dia);
+                novos.set("ate", dia);
+            } else {
+                novos.delete("de");
+                novos.delete("ate");
+            }
+            return novos;
+        }, { replace: true });
+    }
+
     function limparFiltros() {
         setBusca("");
+        ultimaBusca.current = "";
         setParams({}, { replace: true });
     }
+
+    useEffect(() => {
+        if (buscaNaUrl !== ultimaBusca.current) {
+            ultimaBusca.current = buscaNaUrl;
+            setBusca(buscaNaUrl);
+        }
+    }, [buscaNaUrl]);
+
+    useEffect(() => {
+        const espera = setTimeout(() => {
+            ultimaBusca.current = busca.trim();
+            mudarFiltro("busca", busca.trim());
+        }, 300);
+        return () => clearTimeout(espera);
+    }, [busca]);
 
     useEffect(() => {
         api.get("/eventos/categorias")
             .then((resposta) => setCategorias(resposta.data))
             .catch(() => setCategorias([]));
-    }, []);
-
-    useEffect(() => {
         api.get("/cursos/")
             .then((resposta) => setCursos(resposta.data))
             .catch(() => setCursos([]));
     }, []);
 
     useEffect(() => {
-        const espera = setTimeout(() => mudarFiltro("busca", busca.trim()), 300);
-        return () => clearTimeout(espera);
-    }, [busca]);
+        let ativo = true;
+        api.get("/eventos/")
+            .then((resposta) => { if (ativo) setTodos(resposta.data); })
+            .catch(() => { if (ativo) setTodos([]); });
+        return () => { ativo = false; };
+    }, [tentativa]);
 
     useEffect(() => {
         let ativo = true;
@@ -106,44 +136,52 @@ export default function Eventos() {
     const aba = ABAS.find((a) => a.id === abaAtual);
     const daAba = (a) => eventos.filter((e) => a.inclui(situacao(e)));
     const linhas = daAba(aba).sort((a, b) =>
-        aba.id === "encerrados" ? b.data_inicial.localeCompare(a.data_inicial) : a.data_inicial.localeCompare(b.data_inicial)
+        aba.id === "encerrados"
+            ? b.data_inicial.localeCompare(a.data_inicial)
+            : a.data_inicial.localeCompare(b.data_inicial)
     );
 
     return (
         <>
             <div className="titulo">
                 <div>
+                    <p className="sobretitulo">Semestre {semestre.rotulo}</p>
                     <h1>Eventos</h1>
-                    {!esqueleto && !erro && !temFiltro && (
-                        <Destaque eventos={[...eventos].sort((a, b) => a.data_inicial.localeCompare(b.data_inicial))} />
-                    )}
+                    <p>Encontre eventos acadêmicos, inscreva-se e acompanhe as vagas.</p>
                 </div>
+                {ehOrganizador && (
+                    <Link to="/painel/novo" className="botao botao-principal">
+                        <Plus size={18} aria-hidden="true" /> Novo evento
+                    </Link>
+                )}
             </div>
 
-            {erro ? (
-                <div className="erro" role="alert">
-                    <span>Não foi possível carregar os eventos. {erro}</span>
-                    <button className="botao-texto" onClick={temFiltro ? limparFiltros : () => setTentativa((t) => t + 1)}>
-                        {temFiltro ? "Limpar filtros" : "Tentar de novo"}
-                    </button>
-                </div>
+            {todos === null ? (
+                <VisaoCarregando />
             ) : (
-            <>
-            {esqueleto ? (
-                <section className="painel semestre" aria-busy="true">
-                    <span className="esqueleto" style={{ width: 240, height: 20, marginBottom: 16 }} />
-                    <span className="esqueleto" style={{ height: 180 }} />
-                </section>
-            ) : (
-                <FaixaSemestre eventos={eventos} />
+                <>
+                    <div className="visao-geral">
+                        <CartaoDestaque eventos={todos} />
+                        <Indicadores eventos={todos} />
+                    </div>
+                    <FaixaSemana eventos={todos} diaEscolhido={diaEscolhido} onEscolher={escolherDia} />
+                </>
             )}
-            <section aria-label="Lista de eventos">
+
+            <section className="painel" aria-labelledby="titulo-lista">
+                <div className="painel-cabecalho">
+                    <h2 id="titulo-lista">Agenda de eventos</h2>
+                    {!esqueleto && !erro && (
+                        <span className="total">{linhas.length} {linhas.length === 1 ? "evento" : "eventos"}</span>
+                    )}
+                </div>
+
                 <div className="abas" role="tablist">
                     {ABAS.map((a) => (
-                    <button key={a.id} role="tab" aria-selected={a.id === abaAtual} onClick={() => setAbaAtual(a.id)}>
-                        {a.nome}
-                        {!esqueleto && <span className="contagem num">{daAba(a).length}</span>}
-                    </button>
+                        <button key={a.id} role="tab" aria-selected={a.id === abaAtual} onClick={() => setAbaAtual(a.id)}>
+                            {a.nome}
+                            {!esqueleto && <span className="contagem num">{daAba(a).length}</span>}
+                        </button>
                     ))}
                 </div>
 
@@ -211,55 +249,23 @@ export default function Eventos() {
                     {temFiltro && <button className="botao-texto" onClick={limparFiltros}>Limpar filtros</button>}
                 </div>
 
-                <div className="ferramentas">
-                    {!esqueleto && <span className="total">{linhas.length} {linhas.length === 1 ? "evento" : "eventos"}</span>}
-                </div>
-
-                {!esqueleto && linhas.length === 0 ? (
-                    <p className="vazio">{temFiltro ? "Nenhum evento encontrado com esses filtros." : aba.vazio}</p>
+                {erro ? (
+                    <div className="erro lista-eventos" role="alert">
+                        <span>Não foi possível carregar os eventos. {erro}</span>
+                        <button className="botao-texto" onClick={temFiltro ? limparFiltros : () => setTentativa((t) => t + 1)}>
+                            {temFiltro ? "Limpar filtros" : "Tentar de novo"}
+                        </button>
+                    </div>
+                ) : !esqueleto && linhas.length === 0 ? (
+                    <p className="vazio lista-eventos">
+                        {temFiltro ? "Nenhum evento encontrado com esses filtros." : aba.vazio}
+                    </p>
                 ) : (
-                <table className="tabela" aria-busy={carregando}>
-                    <thead>
-                        <tr>
-                            <th>Evento</th>
-                            <th>Quando</th>
-                            <th>Local</th>
-                            <th className="num">Atividades</th>
-                            <th className="num">Vagas</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {esqueleto ? <LinhasCarregando /> : linhas.map((evento) => {
-                            const s = situacao(evento);
-                            return (
-                                <tr key={evento.id} onClick={() => navigate(`/eventos/${evento.id}`)}>
-                                    <td className="col-evento">
-                                        <div className="evento-nome">
-                                            <Link to={`/eventos/${evento.id}`} onClick={(e) => e.stopPropagation()}>{evento.titulo}</Link>
-                                            {aba.id === "todos" && s !== "proximo" && <span className={`pilula ${s}`}>{NOMES_SITUACAO[s]}</span>}
-                                            {aba.id === "proximos" && s === "acontecendo" && <span className="pilula acontecendo">{NOMES_SITUACAO[s]}</span>}
-                                        </div>
-                                        <p className="sublinha">
-                                            {rotulo(evento.categoria)} · {evento.curso?.sigla ?? "Todos os cursos"} · {evento.organizador?.nome ?? "—"}
-                                        </p>
-                                    </td>
-                                    <td className="col-quando">{periodo(evento.data_inicial, evento.data_fim)}</td>
-                                    <td className="col-local">{evento.local}</td>
-                                    <td className="col-atividades num">
-                                        {evento.atividades.length}<span className="unidade so-celular"> {evento.atividades.length === 1 ? "atividade" : "atividades"}</span>
-                                    </td>
-                                    <td className="col-vagas num">
-                                        {evento.vagas}<span className="unidade so-celular"> vagas</span>
-                                    </td>
-                                </tr>
-                            );
-                        })}
-                    </tbody>
-                </table>
+                    <ul className="lista-eventos" aria-busy={carregando}>
+                        {esqueleto ? <LinhasCarregando /> : linhas.map((evento) => <LinhaEvento key={evento.id} evento={evento} />)}
+                    </ul>
                 )}
             </section>
-            </>
-            )}
         </>
     );
 }
